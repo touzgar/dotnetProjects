@@ -1,0 +1,284 @@
+@model IEnumerable<OrderManagementSystem.Models.Product>
+
+@{
+    ViewData["Title"] = "Boutique - ShopFlow";
+}
+
+<div class="container py-4">
+    <div class="row">
+        <!-- Sidebar Filters -->
+        <div class="col-lg-3 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-filter me-2"></i>
+                        Filtres
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="get">
+                        <!-- Categories -->
+                        <div class="mb-4">
+                            <h6>Catégories</h6>
+                            <div class="list-group list-group-flush">
+                                <a href="@Url.Action("Index")" class="list-group-item list-group-item-action @(ViewBag.CurrentCategory == null ? "active" : "")">
+                                    Toutes les catégories
+                                </a>
+                                @foreach (var category in ViewBag.Categories as List<OrderManagementSystem.Models.Category>)
+                                {
+                                    <a href="@Url.Action("Index", new { categoryId = category.Id })" 
+                                       class="list-group-item list-group-item-action @(ViewBag.CurrentCategory == category.Id ? "active" : "")">
+                                        @category.Name
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                        
+                        <!-- Search -->
+                        <div class="mb-3">
+                            <label class="form-label">Recherche</label>
+                            <input type="text" name="searchString" class="form-control" value="@ViewBag.CurrentSearch" placeholder="Rechercher..." />
+                        </div>
+                        
+                        <!-- Price Range -->
+                        <div class="mb-3">
+                            <label class="form-label">Prix minimum (€)</label>
+                            <input type="number" name="minPrice" class="form-control" value="@ViewBag.CurrentMinPrice" step="0.01" min="0" />
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Prix maximum (€)</label>
+                            <input type="number" name="maxPrice" class="form-control" value="@ViewBag.CurrentMaxPrice" step="0.01" min="0" />
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-search me-2"></i>
+                            Appliquer les filtres
+                        </button>
+                        
+                        <a href="@Url.Action("Index")" class="btn btn-outline-secondary w-100 mt-2">
+                            <i class="fas fa-times me-2"></i>
+                            Réinitialiser
+                        </a>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Products -->
+        <div class="col-lg-9">
+            <!-- Header with sorting -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>
+                    @if (ViewBag.CurrentCategory != null)
+                    {
+                        var currentCat = (ViewBag.Categories as List<OrderManagementSystem.Models.Category>)?.FirstOrDefault(c => c.Id == ViewBag.CurrentCategory);
+                        @currentCat?.Name
+                    }
+                    else
+                    {
+                        <text>Tous les produits</text>
+                    }
+                    <small class="text-muted">(@Model.Count() produits)</small>
+                </h2>
+                
+                <div class="dropdown">
+                    <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-sort me-2"></i>
+                        Trier par
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="@Url.Action("Index", new { categoryId = ViewBag.CurrentCategory, searchString = ViewBag.CurrentSearch, sortBy = "name" })">Nom</a></li>
+                        <li><a class="dropdown-item" href="@Url.Action("Index", new { categoryId = ViewBag.CurrentCategory, searchString = ViewBag.CurrentSearch, sortBy = "price_asc" })">Prix croissant</a></li>
+                        <li><a class="dropdown-item" href="@Url.Action("Index", new { categoryId = ViewBag.CurrentCategory, searchString = ViewBag.CurrentSearch, sortBy = "price_desc" })">Prix décroissant</a></li>
+                        <li><a class="dropdown-item" href="@Url.Action("Index", new { categoryId = ViewBag.CurrentCategory, searchString = ViewBag.CurrentSearch, sortBy = "newest" })">Plus récents</a></li>
+                        <li><a class="dropdown-item" href="@Url.Action("Index", new { categoryId = ViewBag.CurrentCategory, searchString = ViewBag.CurrentSearch, sortBy = "featured" })">Produits vedettes</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Products Grid -->
+            <div class="row">
+                @foreach (var product in Model)
+                {
+                    <div class="col-lg-4 col-md-6 mb-4">
+                        <div class="card h-100 product-card">
+                            <div class="position-relative">
+                                @if (!string.IsNullOrEmpty(product.ImageUrl))
+                                {
+                                    <img src="@product.ImageUrl" class="card-img-top" alt="@product.Name" style="height: 200px; object-fit: cover;" onerror="this.src='/images/no-image.png'" />
+                                }
+                                else
+                                {
+                                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                        <i class="fas fa-image fa-3x text-muted"></i>
+                                    </div>
+                                }
+                                
+                                @if (product.HasDiscount)
+                                {
+                                    <span class="position-absolute top-0 start-0 badge bg-danger m-2">
+                                        -@product.DiscountPercentage%
+                                    </span>
+                                }
+                                
+                                @if (product.IsFeatured)
+                                {
+                                    <span class="position-absolute top-0 end-0 badge bg-warning text-dark m-2">
+                                        <i class="fas fa-star me-1"></i>
+                                        Vedette
+                                    </span>
+                                }
+                            </div>
+                            
+                            <div class="card-body d-flex flex-column">
+                                <h5 class="card-title">@product.Name</h5>
+                                <p class="card-text text-muted flex-grow-1">@product.Description</p>
+                                
+                                <div class="mb-3">
+                                    @if (product.HasDiscount)
+                                    {
+                                        <div>
+                                            <span class="text-decoration-line-through text-muted">@product.Price.ToString("C")</span>
+                                            <h4 class="text-success mb-0">@product.FinalPrice.ToString("C")</h4>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <h4 class="text-primary mb-0">@product.Price.ToString("C")</h4>
+                                    }
+                                </div>
+                                
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">
+                                        Stock: @product.Stock
+                                    </small>
+                                    <div>
+                                        <a href="@Url.Action("Product", new { id = product.Id })" class="btn btn-outline-primary btn-sm me-1">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        @if (User.Identity!.IsAuthenticated && product.Stock > 0)
+                                        {
+                                            <button class="btn btn-primary btn-sm add-to-cart" data-product-id="@product.Id">
+                                                <i class="fas fa-shopping-cart"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            
+            @if (!Model.Any())
+            {
+                <div class="text-center py-5">
+                    <i class="fas fa-search fa-4x text-muted mb-3"></i>
+                    <h4 class="text-muted">Aucun produit trouvé</h4>
+                    <p class="text-muted">Essayez de modifier vos critères de recherche.</p>
+                    <a href="@Url.Action("Index")" class="btn btn-primary">
+                        Voir tous les produits
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Add to cart functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const addToCartButtons = document.querySelectorAll('.add-to-cart');
+            
+            addToCartButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const productId = this.getAttribute('data-product-id');
+                    
+                    fetch('@Url.Action("AddToCart", "Cart")', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                            'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                        },
+                        body: `productId=${productId}&quantity=1`
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // Update cart count
+                            const cartCount = document.getElementById('cart-count');
+                            if (cartCount) {
+                                cartCount.textContent = data.cartCount;
+                            }
+                            
+                            // Show success message
+                            showToast('Produit ajouté au panier !', 'success');
+                            
+                            // Animate button
+                            this.innerHTML = '<i class="fas fa-check"></i>';
+                            this.classList.remove('btn-primary');
+                            this.classList.add('btn-success');
+                            
+                            setTimeout(() => {
+                                this.innerHTML = '<i class="fas fa-shopping-cart"></i>';
+                                this.classList.remove('btn-success');
+                                this.classList.add('btn-primary');
+                            }, 2000);
+                        } else {
+                            showToast(data.message, 'error');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        showToast('Erreur lors de l\'ajout au panier', 'error');
+                    });
+                });
+            });
+            
+            // Update cart count on page load
+            updateCartCount();
+        });
+        
+        function updateCartCount() {
+            fetch('@Url.Action("GetCartCount", "Cart")')
+                .then(response => response.json())
+                .then(data => {
+                    const cartCount = document.getElementById('cart-count');
+                    if (cartCount) {
+                        cartCount.textContent = data.cartCount;
+                    }
+                });
+        }
+        
+        function showToast(message, type) {
+            // Simple toast notification
+            const toast = document.createElement('div');
+            toast.className = `alert alert-${type === 'success' ? 'success' : 'danger'} position-fixed`;
+            toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            toast.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" onclick="this.parentElement.remove()"></button>
+            `;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.remove();
+                }
+            }, 5000);
+        }
+    </script>
+}
+
+<style>
+    .product-card {
+        transition: transform 0.2s;
+    }
+    
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+</style>

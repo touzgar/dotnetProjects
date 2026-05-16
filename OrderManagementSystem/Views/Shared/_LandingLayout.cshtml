@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/landing.css" asp-append-version="true" />
+</head>
+<body>
+    <!-- Ultra Modern Innovative Navigation with Glass Morphism -->
+    <nav class="navbar-ultra-modern navbar-expand-lg fixed-top" id="mainNavbar">
+        <div class="container">
+            <!-- Animated Brand Logo -->
+            <a class="navbar-brand-ultra" href="@Url.Action("Index", "Home", new { fromDashboard = true })">
+                <div class="brand-icon-ultra">
+                    <div class="icon-glow"></div>
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <div class="brand-text-ultra">
+                    <span class="brand-name">ShopFlow</span>
+                    <span class="brand-tagline">E-commerce Pro</span>
+                </div>
+            </a>
+            
+            <!-- Animated Hamburger Menu -->
+            <button class="navbar-toggler-ultra" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-expanded="false">
+                <span class="toggler-line"></span>
+                <span class="toggler-line"></span>
+                <span class="toggler-line"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <!-- Navigation Links with Hover Effects -->
+                <ul class="navbar-nav-ultra mx-auto">
+                    <li class="nav-item-ultra">
+                        <a class="nav-link-ultra active" href="#accueil">
+                            <div class="link-icon">
+                                <i class="fas fa-home"></i>
+                            </div>
+                            <span class="link-text">Accueil</span>
+                            <div class="link-underline"></div>
+                        </a>
+                    </li>
+                    <li class="nav-item-ultra">
+                        <a class="nav-link-ultra" href="#products">
+                            <div class="link-icon">
+                                <i class="fas fa-box-open"></i>
+                            </div>
+                            <span class="link-text">Produits</span>
+                            <div class="link-underline"></div>
+                        </a>
+                    </li>
+                    <li class="nav-item-ultra">
+                        <a class="nav-link-ultra" href="#about">
+                            <div class="link-icon">
+                                <i class="fas fa-info-circle"></i>
+                            </div>
+                            <span class="link-text">À Propos</span>
+                            <div class="link-underline"></div>
+                        </a>
+                    </li>
+                    <li class="nav-item-ultra">
+                        <a class="nav-link-ultra" href="#faqs">
+                            <div class="link-icon">
+                                <i class="fas fa-question-circle"></i>
+                            </div>
+                            <span class="link-text">FAQs</span>
+                            <div class="link-underline"></div>
+                        </a>
+                    </li>
+                </ul>
+                
+                <!-- Action Buttons with Animations -->
+                <div class="navbar-actions-ultra">
+                    <!-- Animated Cart Button -->
+                    <a class="action-btn-ultra cart-btn-ultra" href="@Url.Action("Index", "Cart")">
+                        <div class="btn-glow"></div>
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="cart-badge-ultra" id="cart-count" style="display: none;">0</span>
+                        <div class="cart-ripple"></div>
+                    </a>
+                    
+                    @if (User.Identity!.IsAuthenticated)
+                    {
+                        <!-- User Profile Dropdown -->
+                        <div class="dropdown">
+                            <button class="action-btn-ultra user-btn-ultra" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <div class="btn-glow"></div>
+                                <i class="fas fa-user-circle"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end dropdown-ultra">
+                                <li class="dropdown-header-ultra">
+                                    <div class="user-avatar">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <div class="user-info">
+                                        <span class="user-name">@User.Identity.Name</span>
+                                        <span class="user-role">@(User.IsInRole("Admin") ? "Administrateur" : "Client")</span>
+                                    </div>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <li>
+                                        <a class="dropdown-item-ultra" href="@Url.Action("Dashboard", "Admin")">
+                                            <div class="item-icon admin-icon">
+                                                <i class="fas fa-user-shield"></i>
+                                            </div>
+                                            <span>Admin Panel</span>
+                                        </a>
+                                    </li>
+                                }
+                                else
+                                {
+                                    <li>
+                                        <a class="dropdown-item-ultra" href="@Url.Action("Dashboard", "Client")">
+                                            <div class="item-icon dashboard-icon">
+                                                <i class="fas fa-tachometer-alt"></i>
+                                            </div>
+                                            <span>Mon Dashboard</span>
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item-ultra" href="@Url.Action("Orders", "Client")">
+                                            <div class="item-icon orders-icon">
+                                                <i class="fas fa-shopping-bag"></i>
+                                            </div>
+                                            <span>Mes Commandes</span>
+                                        </a>
+                                    </li>
+                                }
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form asp-controller="Account" asp-action="Logout" method="post">
+                                        <button type="submit" class="dropdown-item-ultra logout-item">
+                                            <div class="item-icon logout-icon">
+                                                <i class="fas fa-sign-out-alt"></i>
+                                            </div>
+                                            <span>Déconnexion</span>
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    }
+                    else
+                    {
+                        <a class="btn-ultra btn-outline-ultra" href="@Url.Action("Login", "Account")">
+                            <div class="btn-glow"></div>
+                            <i class="fas fa-sign-in-alt me-2"></i>
+                            <span>Connexion</span>
+                        </a>
+                        <a class="btn-ultra btn-primary-ultra" href="@Url.Action("Register", "Account")">
+                            <div class="btn-glow"></div>
+                            <i class="fas fa-user-plus me-2"></i>
+                            <span>Inscription</span>
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <style>
+        /* ========================================
+           ULTRA MODERN INNOVATIVE NAVBAR STYLES
+           Glass Morphism + Animations + Glow Effects
+        ======================================== */
+        
+        .navbar-ultra-modern {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+            padding: 1rem 0;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+        }
+
+        .navbar-ultra-modern.scrolled {
+            padding: 0.5rem 0;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.12);
+        }
+
+        /* Animated Brand Logo */
+        .navbar-brand-ultra {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            text-decoration: none;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        .navbar-brand-ultra:hover {
+            transform: translateY(-3px);
+        }
+
+        .brand-icon-ultra {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4);
+            animation: iconPulse 3s ease-in-out infinite;
+        }
+
+        @@keyframes iconPulse {
+            0%, 100% { box-shadow: 0 8px 24px rgba(102, 126, 234, 0.4); }
+            50% { box-shadow: 0 8px 32px rgba(102, 126, 234, 0.6); }
+        }
+
+        .icon-glow {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+            animation: glowMove 2s ease-in-out infinite;
+        }
+
+        @@keyframes glowMove {
+            0%, 100% { transform: translate(-50%, -50%) scale(0.8); opacity: 0.5; }
+            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.8; }
+        }
+
+        .brand-text-ultra {
+            display: flex;
+            flex-direction: column;
+            gap: 0.125rem;
+        }
+
+        .brand-name {
+            font-size: 1.75rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-tagline {
+            font-size: 0.75rem;
+            color: #6c757d;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Animated Hamburger Menu */
+        .navbar-toggler-ultra {
+            border: none;
+            background: none;
+            padding: 0;
+            width: 32px;
+            height: 28px;
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .toggler-line {
+            display: block;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 3px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .navbar-toggler-ultra[aria-expanded="true"] .toggler-line:nth-child(1) {
+            transform: translateY(12px) rotate(45deg);
+        }
+
+        .navbar-toggler-ultra[aria-expanded="true"] .toggler-line:nth-child(2) {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+
+        .navbar-toggler-ultra[aria-expanded="true"] .toggler-line:nth-child(3) {
+            transform: translateY(-13px) rotate(-45deg);
+        }
+
+        /* Navigation Links with Hover Effects */
+        .navbar-nav-ultra {
+            display: flex;
+            gap: 0.5rem;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-item-ultra {
+            position: relative;
+        }
+
+        .nav-link-ultra {
+            display: flex;
+            align-items: center;
+            gap: 0.625rem;
+            padding: 0.875rem 1.5rem;
+            color: #2d3748;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .link-icon {
+            font-size: 1.125rem;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 2;
+        }
+
+        .link-text {
+            position: relative;
+            z-index: 2;
+        }
+
+        .link-underline {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 3px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 3px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translateX(-50%);
+        }
+
+        .nav-link-ultra::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            border-radius: 12px;
+        }
+
+        .nav-link-ultra:hover {
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .nav-link-ultra:hover::before {
+            opacity: 1;
+        }
+
+        .nav-link-ultra:hover .link-underline {
+            width: 80%;
+        }
+
+        .nav-link-ultra:hover .link-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .nav-link-ultra.active {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            color: #667eea;
+        }
+
+        /* Action Buttons with Glow Effects */
+        .navbar-actions-ultra {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .action-btn-ultra {
+            width: 50px;
+            height: 50px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(248, 249, 250, 0.8);
+            backdrop-filter: blur(10px);
+            color: #2d3748;
+            text-decoration: none;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            border: 2px solid rgba(102, 126, 234, 0.1);
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .btn-glow {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.3) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .action-btn-ultra:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 12px 28px rgba(102, 126, 234, 0.4);
+            border-color: transparent;
+        }
+
+        .action-btn-ultra:hover .btn-glow {
+            opacity: 1;
+        }
+
+        .action-btn-ultra i {
+            font-size: 1.25rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Animated Cart Badge */
+        .cart-badge-ultra {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            min-width: 24px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(245, 87, 108, 0.4);
+            animation: badgePulse 2s ease-in-out infinite;
+            z-index: 3;
+        }
+
+        @@keyframes badgePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .cart-ripple {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 15px;
+            border: 2px solid #667eea;
+            opacity: 0;
+            animation: ripple 2s ease-out infinite;
+        }
+
+        @@keyframes ripple {
+            0% { transform: scale(1); opacity: 0.5; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        /* Modern Buttons */
+        .btn-ultra {
+            padding: 0.875rem 1.75rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-decoration: none;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            border: none;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .btn-ultra i {
+            position: relative;
+            z-index: 2;
+        }
+
+        .btn-ultra span {
+            position: relative;
+            z-index: 2;
+        }
+
+        .btn-outline-ultra {
+            background: transparent;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-outline-ultra:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-outline-ultra:hover .btn-glow {
+            opacity: 1;
+        }
+
+        .btn-primary-ultra {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: 2px solid transparent;
+        }
+
+        .btn-primary-ultra:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 12px 28px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary-ultra:hover .btn-glow {
+            opacity: 1;
+        }
+
+        /* Ultra Modern Dropdown */
+        .dropdown-ultra {
+            border: none;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            padding: 1rem;
+            margin-top: 1rem;
+            min-width: 280px;
+            animation: dropdownSlide 0.3s ease-out;
+        }
+
+        @@keyframes dropdownSlide {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .dropdown-header-ultra {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border-radius: 12px;
+        }
+
+        .user-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .user-name {
+            font-weight: 700;
+            color: #2d3748;
+            font-size: 1rem;
+        }
+
+        .user-role {
+            font-size: 0.75rem;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .dropdown-item-ultra {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.875rem 1rem;
+            border-radius: 12px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+            color: #2d3748;
+            font-weight: 500;
+            border: none;
+            background: transparent;
+            width: 100%;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .item-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.125rem;
+            transition: all 0.3s ease;
+        }
+
+        .admin-icon {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .dashboard-icon {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .orders-icon {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            color: white;
+        }
+
+        .logout-icon {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .dropdown-item-ultra:hover {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            transform: translateX(5px);
+        }
+
+        .dropdown-item-ultra:hover .item-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .logout-item:hover {
+            background: linear-gradient(135deg, rgba(240, 147, 251, 0.1) 0%, rgba(245, 87, 108, 0.1) 100%);
+        }
+
+        /* Responsive Design */
+        @@media (max-width: 991px) {
+            .navbar-nav-ultra {
+                flex-direction: column;
+                margin-top: 1.5rem;
+                gap: 0.75rem;
+            }
+
+            .navbar-actions-ultra {
+                margin-top: 1.5rem;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .nav-link-ultra {
+                justify-content: center;
+            }
+
+            .brand-text-ultra {
+                display: none;
+            }
+
+            .navbar-brand-ultra {
+                gap: 0;
+            }
+        }
+
+        /* Scroll Animation */
+        @@keyframes navbarSlideDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .navbar-ultra-modern {
+            animation: navbarSlideDown 0.5s ease-out;
+        }
+    </style>
+
+    <!-- Main Content -->
+    <main>
+        @RenderBody()
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="footer-widget">
+                        <h5 class="footer-title">
+                            <i class="fas fa-shopping-cart me-2"></i>
+                            ShopFlow
+                        </h5>
+                        <p class="footer-text">
+                            La solution complète pour gérer votre e-commerce avec efficacité et simplicité.
+                        </p>
+                        <div class="social-links">
+                            <a href="#"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#"><i class="fab fa-twitter"></i></a>
+                            <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                            <a href="#"><i class="fab fa-instagram"></i></a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-2 col-md-6 mb-4">
+                    <div class="footer-widget">
+                        <h6 class="footer-title">Navigation</h6>
+                        <ul class="footer-links">
+                            <li><a href="#accueil">Accueil</a></li>
+                            <li><a href="#product">Produits</a></li>
+                            <li><a href="#about">À Propos</a></li>
+                            <li><a href="#faqs">FAQs</a></li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="col-lg-2 col-md-6 mb-4">
+                    <div class="footer-widget">
+                        <h6 class="footer-title">Fonctionnalités</h6>
+                        <ul class="footer-links">
+                            <li><a href="#">Gestion Commandes</a></li>
+                            <li><a href="#">Suivi Livraisons</a></li>
+                            <li><a href="#">Analytics</a></li>
+                            <li><a href="#">Support 24/7</a></li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="col-lg-2 col-md-6 mb-4">
+                    <div class="footer-widget">
+                        <h6 class="footer-title">Support</h6>
+                        <ul class="footer-links">
+                            <li><a href="#">Centre d'aide</a></li>
+                            <li><a href="#">Documentation</a></li>
+                            <li><a href="#">Contact</a></li>
+                            <li><a href="#">Status</a></li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="col-lg-2 col-md-6 mb-4">
+                    <div class="footer-widget">
+                        <h6 class="footer-title">Légal</h6>
+                        <ul class="footer-links">
+                            <li><a href="@Url.Action("Privacy", "Home")">Confidentialité</a></li>
+                            <li><a href="#">Conditions</a></li>
+                            <li><a href="#">Cookies</a></li>
+                            <li><a href="#">RGPD</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <hr class="footer-divider">
+            
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <p class="footer-copyright">
+                        &copy; @DateTime.Now.Year ShopFlow. Tous droits réservés.
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="footer-made">
+                        Fait avec <i class="fas fa-heart text-danger"></i> par l'équipe ShopFlow
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/landing.js" asp-append-version="true"></script>
+    
+    <script>
+        // Update cart count on page load for everyone (guests and logged-in users)
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCartCount();
+            initNavbarScroll();
+        });
+        
+        // Navbar scroll effect
+        function initNavbarScroll() {
+            const navbar = document.getElementById('mainNavbar');
+            if (!navbar) return;
+            
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('scrolled');
+                } else {
+                    navbar.classList.remove('scrolled');
+                }
+            });
+        }
+        
+        function updateCartCount() {
+            const cartCountElement = document.getElementById('cart-count');
+            if (!cartCountElement) return;
+            
+            fetch('@Url.Action("GetCartCount", "Cart")')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.cartCount > 0) {
+                        cartCountElement.textContent = data.cartCount;
+                        cartCountElement.style.display = 'inline';
+                    } else {
+                        cartCountElement.style.display = 'none';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error updating cart count:', error);
+                });
+        }
+        
+        // Make updateCartCount available globally
+        window.updateCartCount = updateCartCount;
+    </script>
+    
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,598 @@
+@{
+    ViewData["Title"] = "Dashboard Administrateur";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<!-- Modern Header with Gradient -->
+<div class="dashboard-header mb-4">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="h2 mb-1 fw-bold text-white">Tableau de Bord</h1>
+            <p class="text-white-50 mb-0">
+                <i class="fas fa-calendar-alt me-2"></i>
+                @DateTime.Now.ToString("dddd, dd MMMM yyyy", new System.Globalization.CultureInfo("fr-FR"))
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-light" onclick="location.reload()">
+                <i class="fas fa-sync-alt me-2"></i>Actualiser
+            </button>
+            <div class="dropdown">
+                <button class="btn btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <i class="fas fa-plus me-2"></i>Nouveau
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="@Url.Action("Create", "Products")">
+                        <i class="fas fa-box me-2"></i>Produit
+                    </a></li>
+                    <li><a class="dropdown-item" href="@Url.Action("Create", "Categories")">
+                        <i class="fas fa-tags me-2"></i>Catégorie
+                    </a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modern Statistics Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card stat-card-primary">
+            <div class="stat-card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="stat-label">Total Commandes</p>
+                        <h2 class="stat-value mb-2">@ViewBag.Stats.TotalCommandes</h2>
+                        <span class="stat-badge badge-success">
+                            <i class="fas fa-arrow-up me-1"></i>+@ViewBag.Stats.CommandesAujourdhui aujourd'hui
+                        </span>
+                    </div>
+                    <div class="stat-icon stat-icon-primary">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card-footer">
+                <a href="@Url.Action("Orders", "Admin")" class="stat-link">
+                    Voir détails <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card stat-card-success">
+            <div class="stat-card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="stat-label">Chiffre d'Affaires</p>
+                        <h2 class="stat-value mb-2">@ViewBag.Stats.ChiffreAffaires.ToString("C")</h2>
+                        <span class="stat-badge badge-success">
+                            <i class="fas fa-check-circle me-1"></i>Livré
+                        </span>
+                    </div>
+                    <div class="stat-icon stat-icon-success">
+                        <i class="fas fa-euro-sign"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card-footer">
+                <a href="@Url.Action("Finance", "Admin")" class="stat-link">
+                    Voir finances <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card stat-card-info">
+            <div class="stat-card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="stat-label">Total Clients</p>
+                        <h2 class="stat-value mb-2">@ViewBag.Stats.TotalUsers</h2>
+                        <span class="stat-badge badge-info">
+                            <i class="fas fa-user-plus me-1"></i>Actifs
+                        </span>
+                    </div>
+                    <div class="stat-icon stat-icon-info">
+                        <i class="fas fa-users"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card-footer">
+                <a href="@Url.Action("Customers", "Admin")" class="stat-link">
+                    Gérer clients <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="stat-card stat-card-warning">
+            <div class="stat-card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <p class="stat-label">En Attente</p>
+                        <h2 class="stat-value mb-2">@ViewBag.Stats.CommandesEnAttente</h2>
+                        <span class="stat-badge badge-warning">
+                            <i class="fas fa-clock me-1"></i>À traiter
+                        </span>
+                    </div>
+                    <div class="stat-icon stat-icon-warning">
+                        <i class="fas fa-hourglass-half"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-card-footer">
+                <a href="@Url.Action("Orders", "Admin")" class="stat-link">
+                    Traiter <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts and Quick Actions Row -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="card modern-card h-100">
+            <div class="card-header bg-transparent border-0 pb-0">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-bolt text-warning me-2"></i>Actions Rapides
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-3">
+                    <a href="@Url.Action("Index", "Products")" class="action-btn action-btn-primary">
+                        <div class="d-flex align-items-center">
+                            <div class="action-btn-icon">
+                                <i class="fas fa-box"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="action-btn-title">Gérer Produits</div>
+                                <div class="action-btn-subtitle">@ViewBag.Stats.TotalProducts produits</div>
+                            </div>
+                            <i class="fas fa-chevron-right text-muted"></i>
+                        </div>
+                    </a>
+                    
+                    <a href="@Url.Action("Index", "Categories")" class="action-btn action-btn-success">
+                        <div class="d-flex align-items-center">
+                            <div class="action-btn-icon">
+                                <i class="fas fa-tags"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="action-btn-title">Gérer Catégories</div>
+                                <div class="action-btn-subtitle">@ViewBag.Stats.TotalCategories catégories</div>
+                            </div>
+                            <i class="fas fa-chevron-right text-muted"></i>
+                        </div>
+                    </a>
+                    
+                    <a href="@Url.Action("Orders", "Admin")" class="action-btn action-btn-info">
+                        <div class="d-flex align-items-center">
+                            <div class="action-btn-icon">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="action-btn-title">Voir Commandes</div>
+                                <div class="action-btn-subtitle">@ViewBag.Stats.TotalCommandes commandes</div>
+                            </div>
+                            <i class="fas fa-chevron-right text-muted"></i>
+                        </div>
+                    </a>
+                    
+                    <a href="@Url.Action("Customers", "Admin")" class="action-btn action-btn-purple">
+                        <div class="d-flex align-items-center">
+                            <div class="action-btn-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="action-btn-title">Gérer Clients</div>
+                                <div class="action-btn-subtitle">@ViewBag.Stats.TotalClients clients</div>
+                            </div>
+                            <i class="fas fa-chevron-right text-muted"></i>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card modern-card h-100">
+            <div class="card-header bg-transparent border-0 pb-0">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-chart-line text-primary me-2"></i>Statistiques du Jour
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="stat-mini">
+                            <div class="stat-mini-icon bg-primary-light">
+                                <i class="fas fa-shopping-bag text-primary"></i>
+                            </div>
+                            <h3 class="stat-mini-value">@ViewBag.Stats.CommandesAujourdhui</h3>
+                            <p class="stat-mini-label">Commandes Aujourd'hui</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="stat-mini">
+                            <div class="stat-mini-icon bg-success-light">
+                                <i class="fas fa-box-open text-success"></i>
+                            </div>
+                            <h3 class="stat-mini-value">@ViewBag.Stats.TotalProducts</h3>
+                            <p class="stat-mini-label">Total Produits</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="stat-mini">
+                            <div class="stat-mini-icon bg-warning-light">
+                                <i class="fas fa-exclamation-triangle text-warning"></i>
+                            </div>
+                            <h3 class="stat-mini-value">@ViewBag.Stats.ProduitsEnRupture</h3>
+                            <p class="stat-mini-label">Stock Faible</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="stat-mini">
+                            <div class="stat-mini-icon bg-info-light">
+                                <i class="fas fa-user-check text-info"></i>
+                            </div>
+                            <h3 class="stat-mini-value">@ViewBag.Stats.TotalUsers</h3>
+                            <p class="stat-mini-label">Utilisateurs</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted small">Commandes Livrées</span>
+                            <span class="text-muted small fw-bold">85%</span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-success" role="progressbar" style="width: 85%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted small">Commandes En Cours</span>
+                            <span class="text-muted small fw-bold">12%</span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-primary" role="progressbar" style="width: 12%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted small">Commandes En Attente</span>
+                            <span class="text-muted small fw-bold">3%</span>
+                        </div>
+                        <div class="progress" style="height: 8px;">
+                            <div class="progress-bar bg-warning" role="progressbar" style="width: 3%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alerts -->
+<div class="row g-4">
+    <div class="col-12">
+        <div class="card modern-card">
+            <div class="card-header bg-transparent border-0 pb-0">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-bell text-warning me-2"></i>Alertes & Notifications
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    @if (ViewBag.Stats.ProduitsEnRupture > 0)
+                    {
+                        <div class="col-md-4 mb-3">
+                            <div class="alert alert-warning alert-modern mb-0">
+                                <div class="d-flex align-items-start">
+                                    <i class="fas fa-exclamation-triangle me-3 mt-1"></i>
+                                    <div>
+                                        <div class="fw-bold">Stock Faible</div>
+                                        <div class="small">@ViewBag.Stats.ProduitsEnRupture produits nécessitent un réapprovisionnement</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    
+                    @if (ViewBag.Stats.CommandesEnAttente > 0)
+                    {
+                        <div class="col-md-4 mb-3">
+                            <div class="alert alert-info alert-modern mb-0">
+                                <div class="d-flex align-items-start">
+                                    <i class="fas fa-info-circle me-3 mt-1"></i>
+                                    <div>
+                                        <div class="fw-bold">Commandes en Attente</div>
+                                        <div class="small">@ViewBag.Stats.CommandesEnAttente commandes à traiter</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    
+                    <div class="col-md-4 mb-3">
+                        <div class="alert alert-success alert-modern mb-0">
+                            <div class="d-flex align-items-start">
+                                <i class="fas fa-check-circle me-3 mt-1"></i>
+                                <div>
+                                    <div class="fw-bold">Système Opérationnel</div>
+                                    <div class="small">Tous les services fonctionnent normalement</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.dashboard-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 2rem;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+}
+
+.stat-card {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    border: none;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.stat-card-body {
+    padding: 1.5rem;
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    color: #6c757d;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #2d3748;
+}
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.stat-icon-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.stat-icon-success {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    color: white;
+}
+
+.stat-icon-info {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: white;
+}
+
+.stat-icon-warning {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+}
+
+.stat-badge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.badge-success {
+    background: #d4edda;
+    color: #155724;
+}
+
+.badge-info {
+    background: #d1ecf1;
+    color: #0c5460;
+}
+
+.badge-warning {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.stat-card-footer {
+    padding: 0.75rem 1.5rem;
+    background: #f8f9fa;
+    border-top: 1px solid #e9ecef;
+}
+
+.stat-link {
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.875rem;
+    transition: all 0.3s ease;
+}
+
+.stat-link:hover {
+    color: #764ba2;
+}
+
+.modern-card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+}
+
+.modern-card .card-title {
+    font-weight: 700;
+    color: #2d3748;
+}
+
+.action-btn {
+    display: block;
+    padding: 1rem;
+    background: white;
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.action-btn:hover {
+    border-color: #667eea;
+    transform: translateX(5px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+}
+
+.action-btn-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    margin-right: 1rem;
+}
+
+.action-btn-primary .action-btn-icon {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.action-btn-success .action-btn-icon {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    color: white;
+}
+
+.action-btn-info .action-btn-icon {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: white;
+}
+
+.action-btn-purple .action-btn-icon {
+    background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+    color: #667eea;
+}
+
+.action-btn-title {
+    font-weight: 600;
+    color: #2d3748;
+    margin-bottom: 0.25rem;
+}
+
+.action-btn-subtitle {
+    font-size: 0.875rem;
+    color: #6c757d;
+}
+
+.stat-mini-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.bg-primary-light {
+    background: rgba(102, 126, 234, 0.1);
+}
+
+.bg-success-light {
+    background: rgba(17, 153, 142, 0.1);
+}
+
+.bg-warning-light {
+    background: rgba(255, 193, 7, 0.1);
+}
+
+.bg-info-light {
+    background: rgba(79, 172, 254, 0.1);
+}
+
+.stat-mini-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #2d3748;
+    margin-bottom: 0.25rem;
+}
+
+.stat-mini-label {
+    font-size: 0.875rem;
+    color: #6c757d;
+    margin-bottom: 0;
+}
+
+.alert-modern {
+    border: none;
+    border-radius: 12px;
+    border-left: 4px solid;
+}
+
+.alert-modern.alert-warning {
+    background: #fff3cd;
+    border-left-color: #ffc107;
+}
+
+.alert-modern.alert-info {
+    background: #d1ecf1;
+    border-left-color: #17a2b8;
+}
+
+.alert-modern.alert-success {
+    background: #d4edda;
+    border-left-color: #28a745;
+}
+
+@@media (max-width: 768px) {
+    .stat-value {
+        font-size: 1.5rem;
+    }
+    
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 1.25rem;
+    }
+    
+    .dashboard-header {
+        padding: 1.5rem;
+    }
+}
+</style>

@@ -1,0 +1,433 @@
+@model IEnumerable<(OrderManagementSystem.Models.ApplicationUser User, IList<string> Roles, int OrderCount)>
+
+@{
+    ViewData["Title"] = "Gestion des Utilisateurs";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Gestion des Utilisateurs</h1>
+    <div class="text-muted">
+        <i class="fas fa-info-circle me-2"></i>
+        Les utilisateurs s'inscrivent via la page d'inscription
+    </div>
+</div>
+
+<div class="card shadow">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Liste des Utilisateurs Inscrits</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered" width="100%" cellspacing="0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Nom Complet</th>
+                        <th>Email</th>
+                        <th>Téléphone</th>
+                        <th>Adresse</th>
+                        <th>Rôle</th>
+                        <th>Nb Commandes</th>
+                        <th>Date d'inscription</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@item.User.FullName</strong>
+                                </td>
+                                <td>@item.User.Email</td>
+                                <td>@(item.User.PhoneNumber ?? "N/A")</td>
+                                <td>@(string.IsNullOrEmpty(item.User.Address) ? "N/A" : item.User.Address)</td>
+                                <td>
+                                    @foreach (var role in item.Roles)
+                                    {
+                                        if (role == "Admin")
+                                        {
+                                            <span class="badge bg-danger me-1">
+                                                <i class="fas fa-crown me-1"></i>@role
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success me-1">
+                                                <i class="fas fa-user me-1"></i>@role
+                                            </span>
+                                        }
+                                    }
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary">@item.OrderCount</span>
+                                </td>
+                                <td>@item.User.CreatedAt.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" 
+                                            onclick="viewUserDetails('@item.User.Id')" 
+                                            title="Voir les détails">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-warning" 
+                                            onclick="editUser('@item.User.Id')" 
+                                            title="Modifier">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    @if (!item.Roles.Contains("Admin"))
+                                    {
+                                        <button type="button" class="btn btn-sm btn-outline-danger" 
+                                                onclick="deleteUser('@item.User.Id', '@item.User.FullName')" 
+                                                title="Supprimer">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-4">
+                                <i class="fas fa-users fa-3x mb-3 d-block"></i>
+                                Aucun utilisateur inscrit pour le moment
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- User Details Modal -->
+<div class="modal fade" id="userDetailsModal" tabindex="-1" aria-labelledby="userDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="userDetailsModalLabel">Détails de l'utilisateur</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="userDetailsContent">
+                <div class="text-center">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Chargement...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit User Modal -->
+<div class="modal fade" id="editUserModal" tabindex="-1" aria-labelledby="editUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editUserModalLabel">Modifier l'utilisateur</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="editUserContent">
+                <div class="text-center">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Chargement...</span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-primary" onclick="saveUserChanges()">
+                    <i class="fas fa-save me-2"></i>Enregistrer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let currentEditUserId = null;
+
+        function viewUserDetails(userId) {
+            // Show modal
+            var modal = new bootstrap.Modal(document.getElementById('userDetailsModal'));
+            modal.show();
+            
+            // Load user details via AJAX
+            fetch(`/Admin/GetUserDetails?userId=${userId}`)
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('userDetailsContent').innerHTML = `
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="text-muted">Informations personnelles</h6>
+                                <table class="table table-sm">
+                                    <tr>
+                                        <th>Nom complet:</th>
+                                        <td>${data.fullName}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Email:</th>
+                                        <td>${data.email}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Téléphone:</th>
+                                        <td>${data.phoneNumber || 'N/A'}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Adresse:</th>
+                                        <td>${data.address || 'N/A'}</td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-muted">Statistiques</h6>
+                                <table class="table table-sm">
+                                    <tr>
+                                        <th>Rôle:</th>
+                                        <td>${data.roles.join(', ')}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Commandes:</th>
+                                        <td><span class="badge bg-primary">${data.orderCount}</span></td>
+                                    </tr>
+                                    <tr>
+                                        <th>Date d'inscription:</th>
+                                        <td>${new Date(data.createdAt).toLocaleDateString('fr-FR')}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>Email confirmé:</th>
+                                        <td>${data.emailConfirmed ? '<span class="badge bg-success">Oui</span>' : '<span class="badge bg-warning">Non</span>'}</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    `;
+                })
+                .catch(error => {
+                    document.getElementById('userDetailsContent').innerHTML = `
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Erreur lors du chargement des détails
+                        </div>
+                    `;
+                });
+        }
+        
+        function editUser(userId) {
+            currentEditUserId = userId;
+            
+            // Show modal
+            var modal = new bootstrap.Modal(document.getElementById('editUserModal'));
+            modal.show();
+            
+            // Load user details for editing
+            fetch(`/Admin/GetUserDetails?userId=${userId}`)
+                .then(response => response.json())
+                .then(data => {
+                    const isAdmin = data.roles.includes('Admin');
+                    const isClient = data.roles.includes('Client');
+                    
+                    document.getElementById('editUserContent').innerHTML = `
+                        <form id="editUserForm">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="editFirstName" class="form-label">Prénom</label>
+                                    <input type="text" class="form-control" id="editFirstName" 
+                                           value="${data.firstName || ''}" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="editLastName" class="form-label">Nom</label>
+                                    <input type="text" class="form-control" id="editLastName" 
+                                           value="${data.lastName || ''}" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="editEmail" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="editEmail" 
+                                       value="${data.email || ''}" required>
+                                <small class="text-muted">Attention: Modifier l'email peut affecter la connexion de l'utilisateur</small>
+                            </div>
+                            <div class="mb-3">
+                                <label for="editPhoneNumber" class="form-label">Téléphone</label>
+                                <input type="tel" class="form-control" id="editPhoneNumber" 
+                                       value="${data.phoneNumber || ''}" placeholder="Ex: +33 6 12 34 56 78">
+                            </div>
+                            <div class="mb-3">
+                                <label for="editAddress" class="form-label">Adresse</label>
+                                <textarea class="form-control" id="editAddress" rows="3">${data.address || ''}</textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Rôle de l'utilisateur</label>
+                                <div class="card">
+                                    <div class="card-body">
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" id="roleAdmin" 
+                                                   ${isAdmin ? 'checked' : ''}>
+                                            <label class="form-check-label" for="roleAdmin">
+                                                <span class="badge bg-danger me-2">
+                                                    <i class="fas fa-crown me-1"></i>Admin
+                                                </span>
+                                                Accès complet à l'administration
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="roleClient" 
+                                                   ${isClient ? 'checked' : ''}>
+                                            <label class="form-check-label" for="roleClient">
+                                                <span class="badge bg-success me-2">
+                                                    <i class="fas fa-user me-1"></i>Client
+                                                </span>
+                                                Accès client standard
+                                            </label>
+                                        </div>
+                                        <small class="text-muted d-block mt-2">
+                                            <i class="fas fa-info-circle me-1"></i>
+                                            Un utilisateur doit avoir au moins un rôle
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                <strong>Attention:</strong> La modification des rôles prendra effet immédiatement. 
+                                L'utilisateur devra se reconnecter pour voir les changements.
+                            </div>
+                        </form>
+                    `;
+                })
+                .catch(error => {
+                    document.getElementById('editUserContent').innerHTML = `
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Erreur lors du chargement des informations de l'utilisateur
+                        </div>
+                    `;
+                });
+        }
+        
+        function saveUserChanges() {
+            if (!currentEditUserId) {
+                showToast('Erreur: Aucun utilisateur sélectionné', 'error');
+                return;
+            }
+
+            // Get form values
+            const firstName = document.getElementById('editFirstName').value.trim();
+            const lastName = document.getElementById('editLastName').value.trim();
+            const email = document.getElementById('editEmail').value.trim();
+            const phoneNumber = document.getElementById('editPhoneNumber').value.trim();
+            const address = document.getElementById('editAddress').value.trim();
+            
+            // Get role checkboxes
+            const isAdmin = document.getElementById('roleAdmin').checked;
+            const isClient = document.getElementById('roleClient').checked;
+
+            // Validate
+            if (!firstName || !lastName || !email) {
+                showToast('Veuillez remplir tous les champs obligatoires', 'error');
+                return;
+            }
+
+            // Validate at least one role is selected
+            if (!isAdmin && !isClient) {
+                showToast('L\'utilisateur doit avoir au moins un rôle (Admin ou Client)', 'error');
+                return;
+            }
+
+            // Build roles array
+            const roles = [];
+            if (isAdmin) roles.push('Admin');
+            if (isClient) roles.push('Client');
+
+            // Show loading
+            const saveBtn = event.target;
+            const originalText = saveBtn.innerHTML;
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Enregistrement...';
+
+            // Send update request
+            fetch('/Admin/UpdateUser', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    userId: currentEditUserId,
+                    firstName: firstName,
+                    lastName: lastName,
+                    email: email,
+                    phoneNumber: phoneNumber,
+                    address: address,
+                    roles: roles
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = originalText;
+                
+                if (data.success) {
+                    showToast('Utilisateur modifié avec succès', 'success');
+                    // Close modal
+                    bootstrap.Modal.getInstance(document.getElementById('editUserModal')).hide();
+                    // Reload page to show updated data
+                    setTimeout(() => location.reload(), 1000);
+                } else {
+                    showToast('Erreur: ' + data.message, 'error');
+                }
+            })
+            .catch(error => {
+                saveBtn.disabled = false;
+                saveBtn.innerHTML = originalText;
+                console.error('Error:', error);
+                showToast('Erreur lors de la modification de l\'utilisateur', 'error');
+            });
+        }
+        
+        function deleteUser(userId, userName) {
+            if (confirm(`Êtes-vous sûr de vouloir supprimer l'utilisateur "${userName}" ?\n\nCette action est irréversible.`)) {
+                // Send delete request
+                fetch(`/Admin/DeleteUser?userId=${userId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast('Utilisateur supprimé avec succès', 'success');
+                        setTimeout(() => location.reload(), 1000);
+                    } else {
+                        showToast('Erreur: ' + data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    showToast('Erreur lors de la suppression', 'error');
+                });
+            }
+        }
+
+        function showToast(message, type) {
+            const toast = document.createElement('div');
+            toast.className = `alert alert-${type === 'success' ? 'success' : 'danger'} position-fixed`;
+            toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            toast.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-triangle'} me-2"></i>
+                ${message}
+                <button type="button" class="btn-close" onclick="this.parentElement.remove()"></button>
+            `;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.remove();
+                }
+            }, 5000);
+        }
+    </script>
+}

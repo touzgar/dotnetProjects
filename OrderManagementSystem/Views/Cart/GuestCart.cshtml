@@ -1,0 +1,1153 @@
+@model List<OrderManagementSystem.Services.GuestCartItem>
+
+@{
+    ViewData["Title"] = "Mon Panier";
+    Layout = "~/Views/Shared/_LandingLayout.cshtml";
+}
+
+<div class="cart-page">
+    <div class="container py-5">
+        <h1 class="page-title mb-4">
+            <i class="fas fa-shopping-cart me-3"></i>Mon Panier
+        </h1>
+
+        @if (Model != null && Model.Any())
+        {
+            <div class="row g-4">
+                <!-- Cart Items -->
+                <div class="col-lg-8">
+                    <div class="cart-items-container">
+                        @foreach (var item in Model)
+                        {
+                            <div class="cart-item" data-product-id="@item.ProductId">
+                                <div class="cart-item-image">
+                                    @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                    {
+                                        <img src="@item.ImageUrl" alt="@item.ProductName" />
+                                    }
+                                    else
+                                    {
+                                        <div class="no-image">
+                                            <i class="fas fa-image"></i>
+                                        </div>
+                                    }
+                                </div>
+                                <div class="cart-item-details">
+                                    <h5 class="cart-item-name">@item.ProductName</h5>
+                                    <p class="cart-item-price">@item.Price.ToString("C")</p>
+                                </div>
+                                <div class="cart-item-quantity">
+                                    <button class="btn-quantity" onclick="updateQuantity(@item.ProductId, @(item.Quantity - 1))">
+                                        <i class="fas fa-minus"></i>
+                                    </button>
+                                    <input type="number" class="quantity-input" value="@item.Quantity" min="1" 
+                                           onchange="updateQuantity(@item.ProductId, this.value)" />
+                                    <button class="btn-quantity" onclick="updateQuantity(@item.ProductId, @(item.Quantity + 1))">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                                <div class="cart-item-total">
+                                    <p class="item-total">@item.Total.ToString("C")</p>
+                                </div>
+                                <div class="cart-item-remove">
+                                    <button class="btn-remove" onclick="removeFromCart(@item.ProductId)">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Cart Summary -->
+                <div class="col-lg-4">
+                    <div class="cart-summary">
+                        <h4 class="summary-title">Résumé de la commande</h4>
+                        
+                        <div class="summary-row">
+                            <span>Sous-total</span>
+                            <span id="subtotal">@Model.Sum(i => i.Total).ToString("C")</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Livraison</span>
+                            <span class="text-success">Gratuite</span>
+                        </div>
+                        <hr>
+                        <div class="summary-row summary-total">
+                            <span>Total</span>
+                            <span id="total">@Model.Sum(i => i.Total).ToString("C")</span>
+                        </div>
+
+                        <button class="btn btn-primary btn-checkout w-100 mt-4" onclick="openCheckoutModal()">
+                            <i class="fas fa-lock me-2"></i>Passer la commande
+                        </button>
+
+                        <a href="/" class="btn btn-outline-secondary w-100 mt-3">
+                            <i class="fas fa-arrow-left me-2"></i>Continuer mes achats
+                        </a>
+                    </div>
+
+                    <!-- Trust Badges -->
+                    <div class="trust-badges mt-4">
+                        <div class="trust-badge">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>Paiement sécurisé</span>
+                        </div>
+                        <div class="trust-badge">
+                            <i class="fas fa-truck"></i>
+                            <span>Livraison rapide</span>
+                        </div>
+                        <div class="trust-badge">
+                            <i class="fas fa-undo"></i>
+                            <span>Retour gratuit</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="empty-cart">
+                <i class="fas fa-shopping-cart"></i>
+                <h3>Votre panier est vide</h3>
+                <p>Découvrez nos produits et ajoutez-les à votre panier</p>
+                <a href="/" class="btn btn-primary">
+                    <i class="fas fa-shopping-bag me-2"></i>Découvrir nos produits
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Innovative Multi-Step Checkout Modal -->
+<div class="modal fade" id="checkoutModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content checkout-modal">
+            <div class="modal-header border-0">
+                <div class="w-100">
+                    <h4 class="modal-title mb-3">
+                        <i class="fas fa-shopping-bag me-2 text-primary"></i>Finaliser votre commande
+                    </h4>
+                    <!-- Progress Steps -->
+                    <div class="checkout-steps">
+                        <div class="step active" data-step="1">
+                            <div class="step-icon">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <span class="step-label">Informations</span>
+                        </div>
+                        <div class="step-line"></div>
+                        <div class="step" data-step="2">
+                            <div class="step-icon">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <span class="step-label">Livraison</span>
+                        </div>
+                        <div class="step-line"></div>
+                        <div class="step" data-step="3">
+                            <div class="step-icon">
+                                <i class="fas fa-credit-card"></i>
+                            </div>
+                            <span class="step-label">Paiement</span>
+                        </div>
+                        <div class="step-line"></div>
+                        <div class="step" data-step="4">
+                            <div class="step-icon">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <span class="step-label">Confirmation</span>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="checkoutForm">
+                    <!-- Step 1: Personal Information -->
+                    <div class="checkout-step-content active" id="step1">
+                        <div class="step-header">
+                            <h5><i class="fas fa-user-circle me-2"></i>Vos informations personnelles</h5>
+                            <p class="text-muted">Renseignez vos coordonnées pour la livraison</p>
+                        </div>
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control" id="firstName" name="firstName" placeholder="Prénom" required />
+                                    <label for="firstName"><i class="fas fa-user me-2"></i>Prénom *</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control" id="lastName" name="lastName" placeholder="Nom" required />
+                                    <label for="lastName"><i class="fas fa-user me-2"></i>Nom *</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="email" class="form-control" id="email" name="email" placeholder="Email" required />
+                                    <label for="email"><i class="fas fa-envelope me-2"></i>Email *</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="tel" class="form-control" id="phone" name="phone" placeholder="Téléphone" required />
+                                    <label for="phone"><i class="fas fa-phone me-2"></i>Téléphone *</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Shipping Address -->
+                    <div class="checkout-step-content" id="step2">
+                        <div class="step-header">
+                            <h5><i class="fas fa-shipping-fast me-2"></i>Adresse de livraison</h5>
+                            <p class="text-muted">Où souhaitez-vous recevoir votre commande ?</p>
+                        </div>
+                        <div class="row g-4">
+                            <div class="col-12">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control" id="address" name="address" placeholder="Adresse" required />
+                                    <label for="address"><i class="fas fa-home me-2"></i>Adresse complète *</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control" id="city" name="city" placeholder="Ville" required />
+                                    <label for="city"><i class="fas fa-city me-2"></i>Ville *</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="text" class="form-control" id="postalCode" name="postalCode" placeholder="Code postal" required />
+                                    <label for="postalCode"><i class="fas fa-map-pin me-2"></i>Code postal *</label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="delivery-info-card">
+                                    <i class="fas fa-truck"></i>
+                                    <div>
+                                        <strong>Livraison gratuite</strong>
+                                        <p>Profitez de la livraison gratuite sur toutes vos commandes</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Payment Method -->
+                    <div class="checkout-step-content" id="step3">
+                        <div class="step-header">
+                            <h5><i class="fas fa-wallet me-2"></i>Mode de paiement</h5>
+                            <p class="text-muted">Choisissez votre méthode de paiement préférée</p>
+                        </div>
+                        <div class="payment-options">
+                            <div class="payment-option">
+                                <input type="radio" id="cashOnDelivery" name="paymentMethod" value="CashOnDelivery" checked />
+                                <label for="cashOnDelivery">
+                                    <div class="payment-icon">
+                                        <i class="fas fa-money-bill-wave"></i>
+                                    </div>
+                                    <div class="payment-details">
+                                        <strong>Paiement à la livraison</strong>
+                                        <p>Payez en espèces lors de la réception de votre commande</p>
+                                        <span class="badge bg-success">Recommandé</span>
+                                    </div>
+                                    <div class="payment-check">
+                                        <i class="fas fa-check-circle"></i>
+                                    </div>
+                                </label>
+                            </div>
+                            <div class="payment-option">
+                                <input type="radio" id="bankTransfer" name="paymentMethod" value="BankTransfer" />
+                                <label for="bankTransfer">
+                                    <div class="payment-icon">
+                                        <i class="fas fa-university"></i>
+                                    </div>
+                                    <div class="payment-details">
+                                        <strong>Virement bancaire</strong>
+                                        <p>Recevez les coordonnées bancaires par email</p>
+                                    </div>
+                                    <div class="payment-check">
+                                        <i class="fas fa-check-circle"></i>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <div class="form-floating">
+                                <textarea class="form-control" id="notes" name="notes" placeholder="Notes" style="height: 100px"></textarea>
+                                <label for="notes"><i class="fas fa-comment me-2"></i>Notes de commande (optionnel)</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Confirmation -->
+                    <div class="checkout-step-content" id="step4">
+                        <div class="step-header text-center">
+                            <div class="confirmation-icon">
+                                <i class="fas fa-clipboard-check"></i>
+                            </div>
+                            <h5>Vérifiez votre commande</h5>
+                            <p class="text-muted">Assurez-vous que toutes les informations sont correctes</p>
+                        </div>
+                        <div class="order-summary-card">
+                            <div class="summary-section">
+                                <h6><i class="fas fa-user me-2"></i>Informations personnelles</h6>
+                                <p id="summaryName"></p>
+                                <p id="summaryEmail"></p>
+                                <p id="summaryPhone"></p>
+                            </div>
+                            <div class="summary-section">
+                                <h6><i class="fas fa-map-marker-alt me-2"></i>Adresse de livraison</h6>
+                                <p id="summaryAddress"></p>
+                            </div>
+                            <div class="summary-section">
+                                <h6><i class="fas fa-credit-card me-2"></i>Mode de paiement</h6>
+                                <p id="summaryPayment"></p>
+                            </div>
+                            <div class="summary-section border-top pt-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h5 class="mb-0">Total à payer</h5>
+                                    <h4 class="mb-0 text-primary" id="summaryTotal">@Model.Sum(i => i.Total).ToString("C")</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+                <button type="button" class="btn btn-light btn-lg" id="prevBtn" onclick="changeStep(-1)" style="display: none;">
+                    <i class="fas fa-arrow-left me-2"></i>Précédent
+                </button>
+                <button type="button" class="btn btn-primary btn-lg" id="nextBtn" onclick="changeStep(1)">
+                    Suivant<i class="fas fa-arrow-right ms-2"></i>
+                </button>
+                <button type="button" class="btn btn-success btn-lg" id="submitBtn" onclick="submitOrder()" style="display: none;">
+                    <i class="fas fa-check me-2"></i>Confirmer la commande
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Success Modal -->
+<div class="modal fade" id="successModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content text-center p-4">
+            <div class="modal-body">
+                <div class="success-animation">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h3 class="mt-4 mb-3">Commande confirmée !</h3>
+                <p class="text-muted mb-4">Votre commande a été créée avec succès</p>
+                <div class="order-details-box">
+                    <p><strong>Numéro de commande:</strong> <span id="orderNumber"></span></p>
+                    <p><strong>Montant total:</strong> <span id="orderTotal"></span></p>
+                </div>
+                <p class="text-muted mt-3">Vous recevrez un email de confirmation à <strong id="orderEmail"></strong></p>
+                <button type="button" class="btn btn-primary btn-lg mt-4" onclick="window.location.href='/'">
+                    <i class="fas fa-home me-2"></i>Retour à l'accueil
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let currentStep = 1;
+        const totalSteps = 4;
+
+        function updateQuantity(productId, quantity) {
+            quantity = parseInt(quantity);
+            if (quantity < 1) quantity = 1;
+
+            fetch('@Url.Action("UpdateQuantity", "Cart")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ productId: productId, quantity: quantity })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    showToast(data.message, 'error');
+                }
+            });
+        }
+
+        function removeFromCart(productId) {
+            if (!confirm('Voulez-vous vraiment supprimer cet article ?')) return;
+
+            fetch('@Url.Action("RemoveFromCart", "Cart")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ productId: productId })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    showToast(data.message, 'error');
+                }
+            });
+        }
+
+        function openCheckoutModal() {
+            currentStep = 1;
+            showStep(1);
+            const modal = new bootstrap.Modal(document.getElementById('checkoutModal'));
+            modal.show();
+        }
+
+        function showStep(step) {
+            // Hide all steps
+            document.querySelectorAll('.checkout-step-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Show current step
+            document.getElementById('step' + step).classList.add('active');
+            
+            // Update progress indicators
+            document.querySelectorAll('.step').forEach((stepEl, index) => {
+                if (index < step) {
+                    stepEl.classList.add('completed');
+                    stepEl.classList.remove('active');
+                } else if (index === step - 1) {
+                    stepEl.classList.add('active');
+                    stepEl.classList.remove('completed');
+                } else {
+                    stepEl.classList.remove('active', 'completed');
+                }
+            });
+            
+            // Update buttons
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            if (step === 1) {
+                prevBtn.style.display = 'none';
+            } else {
+                prevBtn.style.display = 'inline-block';
+            }
+            
+            if (step === totalSteps) {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'inline-block';
+                updateSummary();
+            } else {
+                nextBtn.style.display = 'inline-block';
+                submitBtn.style.display = 'none';
+            }
+        }
+
+        function changeStep(direction) {
+            const form = document.getElementById('checkoutForm');
+            
+            // Validate current step before moving forward
+            if (direction === 1) {
+                const currentStepElement = document.getElementById('step' + currentStep);
+                const inputs = currentStepElement.querySelectorAll('input[required], textarea[required]');
+                let isValid = true;
+                
+                inputs.forEach(input => {
+                    if (!input.value.trim()) {
+                        input.classList.add('is-invalid');
+                        isValid = false;
+                    } else {
+                        input.classList.remove('is-invalid');
+                    }
+                });
+                
+                if (!isValid) {
+                    showToast('Veuillez remplir tous les champs obligatoires', 'error');
+                    return;
+                }
+            }
+            
+            currentStep += direction;
+            if (currentStep < 1) currentStep = 1;
+            if (currentStep > totalSteps) currentStep = totalSteps;
+            
+            showStep(currentStep);
+        }
+
+        function updateSummary() {
+            const formData = new FormData(document.getElementById('checkoutForm'));
+            
+            // Personal info
+            document.getElementById('summaryName').textContent = 
+                `${formData.get('firstName')} ${formData.get('lastName')}`;
+            document.getElementById('summaryEmail').textContent = formData.get('email');
+            document.getElementById('summaryPhone').textContent = formData.get('phone');
+            
+            // Address
+            document.getElementById('summaryAddress').textContent = 
+                `${formData.get('address')}, ${formData.get('city')} ${formData.get('postalCode')}`;
+            
+            // Payment method
+            const paymentMethod = formData.get('paymentMethod');
+            const paymentText = paymentMethod === 'CashOnDelivery' 
+                ? 'Paiement à la livraison' 
+                : 'Virement bancaire';
+            document.getElementById('summaryPayment').textContent = paymentText;
+        }
+
+        function submitOrder() {
+            const form = document.getElementById('checkoutForm');
+            const formData = new FormData(form);
+            
+            const firstName = formData.get('firstName');
+            const lastName = formData.get('lastName');
+            const fullName = `${firstName} ${lastName}`;
+            const address = formData.get('address');
+            const city = formData.get('city');
+            const postalCode = formData.get('postalCode');
+            const fullAddress = `${address}, ${city} ${postalCode}`;
+            
+            const paymentMethod = formData.get('paymentMethod');
+            let paymentMethodValue = 'especes';
+            if (paymentMethod === 'BankTransfer') {
+                paymentMethodValue = 'virement';
+            }
+
+            const orderData = {
+                nom: fullName,
+                email: formData.get('email'),
+                telephone: formData.get('phone'),
+                adresse: fullAddress,
+                paymentMethod: paymentMethodValue
+            };
+
+            // Disable submit button
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Traitement en cours...';
+
+            fetch('@Url.Action("CreateGuestOrder", "Cart")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(orderData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Close checkout modal
+                    const checkoutModal = bootstrap.Modal.getInstance(document.getElementById('checkoutModal'));
+                    checkoutModal.hide();
+                    
+                    // Show success modal
+                    document.getElementById('orderNumber').textContent = '#' + data.orderNumber;
+                    document.getElementById('orderTotal').textContent = data.orderTotal;
+                    document.getElementById('orderEmail').textContent = orderData.email;
+                    
+                    const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+                    successModal.show();
+                } else {
+                    showToast(data.message, 'error');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-check me-2"></i>Confirmer la commande';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showToast('Une erreur est survenue lors de la création de la commande', 'error');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-check me-2"></i>Confirmer la commande';
+            });
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast-notification toast-${type}`;
+            toast.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} me-2"></i>
+                ${message}
+            `;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => toast.classList.add('show'), 100);
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+
+    <style>
+        .cart-page {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding-top: 80px;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .cart-items-container {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid #e9ecef;
+            gap: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .cart-item:hover {
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+
+        .cart-item-image {
+            width: 100px;
+            height: 100px;
+            border-radius: 15px;
+            overflow: hidden;
+            flex-shrink: 0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .cart-item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .cart-item-image .no-image {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+        }
+
+        .cart-item-details {
+            flex-grow: 1;
+        }
+
+        .cart-item-name {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+        }
+
+        .cart-item-price {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 1.125rem;
+            margin: 0;
+        }
+
+        .cart-item-quantity {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #f8f9fa;
+            padding: 0.5rem;
+            border-radius: 12px;
+        }
+
+        .btn-quantity {
+            width: 35px;
+            height: 35px;
+            border: none;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #667eea;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-quantity:hover {
+            background: #667eea;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .quantity-input {
+            width: 60px;
+            height: 35px;
+            text-align: center;
+            border: none;
+            background: white;
+            border-radius: 8px;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .cart-item-total {
+            min-width: 100px;
+            text-align: right;
+        }
+
+        .item-total {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0;
+        }
+
+        .btn-remove {
+            width: 40px;
+            height: 40px;
+            border: none;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.3);
+        }
+
+        .btn-remove:hover {
+            transform: scale(1.1) rotate(10deg);
+            box-shadow: 0 8px 20px rgba(245, 87, 108, 0.4);
+        }
+
+        .cart-summary {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 100px;
+        }
+
+        .summary-title {
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 1.5rem;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            color: #6c757d;
+        }
+
+        .summary-total {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .btn-checkout {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 1rem;
+            font-weight: 600;
+            font-size: 1.125rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .btn-checkout:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+        }
+
+        .trust-badges {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .trust-badge {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 0;
+            color: #6c757d;
+        }
+
+        .trust-badge i {
+            color: #667eea;
+            font-size: 1.5rem;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 5rem 2rem;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .empty-cart i {
+            font-size: 6rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+        }
+
+        .empty-cart h3 {
+            color: #2d3748;
+            margin-bottom: 1rem;
+        }
+
+        /* Innovative Multi-Step Checkout Styles */
+        .checkout-modal .modal-content {
+            border: none;
+            border-radius: 25px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .checkout-steps {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 1rem;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            flex: 1;
+            position: relative;
+        }
+
+        .step-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            color: #6c757d;
+            transition: all 0.3s ease;
+            z-index: 2;
+        }
+
+        .step.active .step-icon {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+            transform: scale(1.1);
+        }
+
+        .step.completed .step-icon {
+            background: #22c55e;
+            color: white;
+        }
+
+        .step-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #6c757d;
+        }
+
+        .step.active .step-label {
+            color: #667eea;
+        }
+
+        .step-line {
+            height: 3px;
+            background: #e9ecef;
+            flex: 1;
+            margin: 0 -10px;
+            margin-top: -25px;
+            z-index: 1;
+        }
+
+        .checkout-step-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .checkout-step-content.active {
+            display: block;
+        }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .step-header {
+            margin-bottom: 2rem;
+        }
+
+        .step-header h5 {
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-floating label {
+            color: #6c757d;
+        }
+
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.25rem rgba(102, 126, 234, 0.25);
+        }
+
+        .delivery-info-card {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            border-radius: 15px;
+            border: 2px solid #667eea30;
+        }
+
+        .delivery-info-card i {
+            font-size: 2rem;
+            color: #667eea;
+        }
+
+        .delivery-info-card strong {
+            display: block;
+            color: #2d3748;
+            margin-bottom: 0.25rem;
+        }
+
+        .delivery-info-card p {
+            margin: 0;
+            color: #6c757d;
+            font-size: 0.875rem;
+        }
+
+        .payment-options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .payment-option {
+            position: relative;
+        }
+
+        .payment-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .payment-option label {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            border: 3px solid #e9ecef;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .payment-option input[type="radio"]:checked + label {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea10 0%, #764ba210 100%);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .payment-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.75rem;
+            flex-shrink: 0;
+        }
+
+        .payment-details {
+            flex-grow: 1;
+        }
+
+        .payment-details strong {
+            display: block;
+            color: #2d3748;
+            font-size: 1.125rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .payment-details p {
+            margin: 0;
+            color: #6c757d;
+            font-size: 0.875rem;
+        }
+
+        .payment-check {
+            font-size: 1.5rem;
+            color: #e9ecef;
+        }
+
+        .payment-option input[type="radio"]:checked + label .payment-check {
+            color: #667eea;
+        }
+
+        .confirmation-icon {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 1.5rem;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .order-summary-card {
+            background: #f8f9fa;
+            border-radius: 20px;
+            padding: 2rem;
+        }
+
+        .summary-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .summary-section h6 {
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 0.75rem;
+        }
+
+        .summary-section p {
+            margin: 0.25rem 0;
+            color: #6c757d;
+        }
+
+        /* Success Modal */
+        .success-animation {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: scaleIn 0.5s ease;
+        }
+
+        .success-animation i {
+            font-size: 4rem;
+            color: white;
+        }
+
+        @@keyframes scaleIn {
+            from {
+                transform: scale(0);
+            }
+            to {
+                transform: scale(1);
+            }
+        }
+
+        .order-details-box {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 15px;
+            border: 2px dashed #667eea;
+        }
+
+        .order-details-box p {
+            margin: 0.5rem 0;
+            color: #2d3748;
+        }
+
+        /* Toast Notification */
+        .toast-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 1rem 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            z-index: 9999;
+            opacity: 0;
+            transform: translateX(400px);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+        }
+
+        .toast-notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .toast-success {
+            border-left: 4px solid #22c55e;
+            color: #22c55e;
+        }
+
+        .toast-error {
+            border-left: 4px solid #ef4444;
+            color: #ef4444;
+        }
+
+        /* Responsive */
+        @@media (max-width: 768px) {
+            .cart-item {
+                flex-wrap: wrap;
+            }
+
+            .checkout-steps {
+                overflow-x: auto;
+            }
+
+            .step-label {
+                display: none;
+            }
+        }
+    </style>
+}

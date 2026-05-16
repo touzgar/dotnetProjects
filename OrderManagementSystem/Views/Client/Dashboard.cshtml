@@ -1,0 +1,785 @@
+@{
+    ViewData["Title"] = "Mon Dashboard";
+    Layout = "~/Views/Shared/_ClientLayout.cshtml";
+}
+
+<!-- Modern Hero Section -->
+<div class="dashboard-hero mb-4">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <div class="welcome-section">
+                <h1 class="welcome-title">
+                    Bonjour, <span class="gradient-text">@(ViewBag.UserName ?? "Utilisateur")</span> 👋
+                </h1>
+                <p class="welcome-subtitle">
+                    <i class="fas fa-calendar-alt me-2"></i>
+                    @DateTime.Now.ToString("dddd, dd MMMM yyyy", new System.Globalization.CultureInfo("fr-FR"))
+                </p>
+            </div>
+        </div>
+        <div class="col-lg-4 text-end">
+            <button class="btn btn-gradient" onclick="refreshData()">
+                <i class="fas fa-sync-alt me-2"></i>
+                Actualiser
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-3 col-md-6">
+        <a href="@Url.Action("Orders", "Client")" class="action-card">
+            <div class="action-icon bg-gradient-primary">
+                <i class="fas fa-shopping-bag"></i>
+            </div>
+            <div class="action-content">
+                <h5>Mes Commandes</h5>
+                <p>Suivez vos achats</p>
+            </div>
+            <div class="action-arrow">
+                <i class="fas fa-arrow-right"></i>
+            </div>
+        </a>
+    </div>
+    
+    <div class="col-lg-3 col-md-6">
+        <a href="@Url.Action("Index", "Home", new { fromDashboard = true })" class="action-card">
+            <div class="action-icon bg-gradient-success">
+                <i class="fas fa-shopping-cart"></i>
+            </div>
+            <div class="action-content">
+                <h5>Boutique</h5>
+                <p>Découvrez nos produits</p>
+            </div>
+            <div class="action-arrow">
+                <i class="fas fa-arrow-right"></i>
+            </div>
+        </a>
+    </div>
+    
+    <div class="col-lg-3 col-md-6">
+        <a href="@Url.Action("Index", "Cart")" class="action-card">
+            <div class="action-icon bg-gradient-info">
+                <i class="fas fa-shopping-basket"></i>
+            </div>
+            <div class="action-content">
+                <h5>Mon Panier</h5>
+                <p>Finalisez vos achats</p>
+            </div>
+            <div class="action-arrow">
+                <i class="fas fa-arrow-right"></i>
+            </div>
+        </a>
+    </div>
+    
+    <div class="col-lg-3 col-md-6">
+        <div class="action-card" onclick="createSampleOrder()" style="cursor: pointer;">
+            <div class="action-icon bg-gradient-warning">
+                <i class="fas fa-plus"></i>
+            </div>
+            <div class="action-content">
+                <h5>Test</h5>
+                <p>Créer commande test</p>
+            </div>
+            <div class="action-arrow">
+                <i class="fas fa-arrow-right"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Orders Section -->
+<div class="row">
+    <div class="col-12">
+        <div class="modern-card">
+            <div class="card-header-modern">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="card-title-modern">
+                            <i class="fas fa-clock-rotate-left me-2"></i>
+                            Commandes Récentes
+                        </h4>
+                        <p class="card-subtitle-modern">Vos 5 dernières commandes</p>
+                    </div>
+                    <button class="btn btn-outline-primary" onclick="loadRecentOrders()">
+                        <i class="fas fa-refresh me-2"></i>
+                        Actualiser
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card-body-modern">
+                <div id="recent-orders-loading" class="loading-state" style="display: none;">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Chargement...</span>
+                    </div>
+                    <p class="mt-3">Chargement des commandes...</p>
+                </div>
+                
+                <div id="recent-orders-container">
+                    <div class="empty-state">
+                        <i class="fas fa-shopping-bag"></i>
+                        <h5>Chargement en cours...</h5>
+                        <p>Veuillez patienter</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Activity Timeline (Optional Enhancement) -->
+<div class="row mt-4">
+    <div class="col-lg-6">
+        <div class="modern-card">
+            <div class="card-header-modern">
+                <h4 class="card-title-modern">
+                    <i class="fas fa-chart-line me-2"></i>
+                    Activité Récente
+                </h4>
+            </div>
+            <div class="card-body-modern">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-icon bg-success">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <h6>Compte créé</h6>
+                            <p class="text-muted">Bienvenue sur ShopFlow!</p>
+                            <small class="text-muted">@DateTime.Now.ToString("dd MMM yyyy")</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="modern-card">
+            <div class="card-header-modern">
+                <h4 class="card-title-modern">
+                    <i class="fas fa-lightbulb me-2"></i>
+                    Conseils
+                </h4>
+            </div>
+            <div class="card-body-modern">
+                <div class="tip-card">
+                    <div class="tip-icon">
+                        💡
+                    </div>
+                    <div class="tip-content">
+                        <h6>Astuce du jour</h6>
+                        <p>Ajoutez des produits à votre panier pour profiter de nos offres exclusives!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Load data when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            loadRecentOrders();
+        });
+
+        function createSampleOrder() {
+            if (!confirm('Créer une commande d\'exemple pour tester l\'interface ?')) {
+                return;
+            }
+
+            showToast('Création de la commande...', 'info');
+
+            fetch('@Url.Action("CreateSampleOrder", "Client")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast(data.message, 'success');
+                    setTimeout(() => {
+                        loadRecentOrders();
+                        if (typeof loadClientStats === 'function') {
+                            loadClientStats();
+                        }
+                    }, 1000);
+                } else {
+                    showToast(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showToast('Erreur lors de la création de la commande', 'error');
+            });
+        }
+
+        function loadRecentOrders() {
+            const container = document.getElementById('recent-orders-container');
+            const loading = document.getElementById('recent-orders-loading');
+            
+            loading.style.display = 'flex';
+            container.innerHTML = '';
+
+            fetch('@Url.Action("GetRecentOrders", "Client")')
+                .then(response => response.json())
+                .then(data => {
+                    loading.style.display = 'none';
+                    
+                    if (data.orders && data.orders.length > 0) {
+                        let html = '<div class="orders-grid">';
+                        
+                        data.orders.forEach(order => {
+                            const statusClass = getStatusBadgeClass(order.statut);
+                            const statusIcon = getStatusIcon(order.statut);
+                            html += `
+                                <div class="order-card">
+                                    <div class="order-header">
+                                        <div class="order-number">
+                                            <i class="fas fa-receipt me-2"></i>
+                                            Commande #${order.id}
+                                        </div>
+                                        <span class="badge badge-${statusClass}">
+                                            <i class="${statusIcon} me-1"></i>
+                                            ${order.statutText}
+                                        </span>
+                                    </div>
+                                    <div class="order-body">
+                                        <div class="order-info">
+                                            <div class="info-item">
+                                                <i class="fas fa-calendar text-muted me-2"></i>
+                                                <span>${order.date}</span>
+                                            </div>
+                                            <div class="info-item">
+                                                <i class="fas fa-box text-muted me-2"></i>
+                                                <span>${order.itemsCount} article(s)</span>
+                                            </div>
+                                        </div>
+                                        <div class="order-amount">
+                                            ${formatCurrency(order.montantTotal)}
+                                        </div>
+                                    </div>
+                                    <div class="order-footer">
+                                        <a href="@Url.Action("Orders", "Client")" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye me-1"></i>
+                                            Voir détails
+                                        </a>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                        
+                        html += '</div>';
+                        container.innerHTML = html;
+                    } else {
+                        container.innerHTML = `
+                            <div class="empty-state">
+                                <i class="fas fa-shopping-bag"></i>
+                                <h5>Aucune commande</h5>
+                                <p>Vous n'avez pas encore passé de commande</p>
+                                <a href="@Url.Action("Index", "Home", new { fromDashboard = true })" class="btn btn-gradient mt-3">
+                                    <i class="fas fa-shopping-cart me-2"></i>
+                                    Commencer mes achats
+                                </a>
+                            </div>
+                        `;
+                    }
+                })
+                .catch(error => {
+                    loading.style.display = 'none';
+                    console.error('Error loading orders:', error);
+                    container.innerHTML = `
+                        <div class="empty-state error">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <h5>Erreur de chargement</h5>
+                            <p>Impossible de charger les commandes</p>
+                            <button class="btn btn-outline-primary mt-3" onclick="loadRecentOrders()">
+                                <i class="fas fa-refresh me-2"></i>
+                                Réessayer
+                            </button>
+                        </div>
+                    `;
+                });
+        }
+
+        function refreshData() {
+            showToast('Actualisation en cours...', 'info');
+            loadRecentOrders();
+            if (typeof loadClientStats === 'function') {
+                loadClientStats();
+            }
+            setTimeout(() => {
+                showToast('Données actualisées!', 'success');
+            }, 1000);
+        }
+
+        function getStatusBadgeClass(statut) {
+            switch(statut) {
+                case 'EnAttente': return 'warning';
+                case 'Confirmee': return 'info';
+                case 'EnPreparation': return 'primary';
+                case 'Expediee': return 'secondary';
+                case 'Livree': return 'success';
+                case 'Annulee': return 'danger';
+                default: return 'secondary';
+            }
+        }
+
+        function getStatusIcon(statut) {
+            switch(statut) {
+                case 'EnAttente': return 'fas fa-clock';
+                case 'Confirmee': return 'fas fa-check-circle';
+                case 'EnPreparation': return 'fas fa-box-open';
+                case 'Expediee': return 'fas fa-truck';
+                case 'Livree': return 'fas fa-check-double';
+                case 'Annulee': return 'fas fa-times-circle';
+                default: return 'fas fa-info-circle';
+            }
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('fr-FR', { 
+                style: 'currency', 
+                currency: 'EUR' 
+            }).format(amount);
+        }
+
+        function showToast(message, type) {
+            const toastContainer = document.getElementById('toast-container') || createToastContainer();
+            
+            const toast = document.createElement('div');
+            toast.className = `toast-modern toast-${type} show`;
+            
+            const icon = type === 'success' ? 'fa-check-circle' : 
+                        type === 'error' ? 'fa-exclamation-circle' : 
+                        'fa-info-circle';
+            
+            toast.innerHTML = `
+                <i class="fas ${icon} me-2"></i>
+                <span>${message}</span>
+                <button class="toast-close" onclick="this.parentElement.remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            toastContainer.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 5000);
+        }
+
+        function createToastContainer() {
+            const container = document.createElement('div');
+            container.id = 'toast-container';
+            container.className = 'toast-container-modern';
+            document.body.appendChild(container);
+            return container;
+        }
+    </script>
+
+    <style>
+        /* Dashboard Hero */
+        .dashboard-hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2rem;
+            border-radius: 20px;
+            color: white;
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+        }
+
+        .welcome-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #fff 0%, #f0f4ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .welcome-subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin: 0;
+        }
+
+        .btn-gradient {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 255, 255, 0.3);
+            color: #764ba2;
+        }
+
+        /* Action Cards */
+        .action-card {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+            text-decoration: none;
+        }
+
+        .action-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .bg-gradient-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .bg-gradient-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .bg-gradient-info {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .bg-gradient-warning {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .action-content {
+            flex-grow: 1;
+        }
+
+        .action-content h5 {
+            font-size: 1.125rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            color: #2d3748;
+        }
+
+        .action-content p {
+            font-size: 0.875rem;
+            color: #6c757d;
+            margin: 0;
+        }
+
+        .action-arrow {
+            color: #667eea;
+            font-size: 1.25rem;
+        }
+
+        /* Modern Card */
+        .modern-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+
+        .card-header-modern {
+            padding: 2rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .card-title-modern {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-subtitle-modern {
+            color: #6c757d;
+            margin: 0;
+        }
+
+        .card-body-modern {
+            padding: 2rem;
+        }
+
+        /* Loading State */
+        .loading-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            color: #6c757d;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #6c757d;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: #dee2e6;
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h5 {
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state.error i {
+            color: #dc3545;
+        }
+
+        /* Orders Grid */
+        .orders-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .order-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .order-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .order-number {
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .badge-primary {
+            background: #cfe2ff;
+            color: #084298;
+        }
+
+        .badge-secondary {
+            background: #e2e3e5;
+            color: #41464b;
+        }
+
+        .badge-success {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .badge-danger {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .order-body {
+            margin-bottom: 1rem;
+        }
+
+        .order-info {
+            margin-bottom: 1rem;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            color: #6c757d;
+        }
+
+        .order-amount {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .order-footer {
+            padding-top: 1rem;
+            border-top: 1px solid #dee2e6;
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 3rem;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 2rem;
+        }
+
+        .timeline-icon {
+            position: absolute;
+            left: -3rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .timeline-content h6 {
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 0.25rem;
+        }
+
+        /* Tip Card */
+        .tip-card {
+            display: flex;
+            gap: 1rem;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #fff5e6 0%, #ffe6cc 100%);
+            border-radius: 15px;
+        }
+
+        .tip-icon {
+            font-size: 2rem;
+        }
+
+        .tip-content h6 {
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 0.5rem;
+        }
+
+        .tip-content p {
+            color: #6c757d;
+            margin: 0;
+        }
+
+        /* Toast */
+        .toast-container-modern {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast-modern {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            min-width: 300px;
+            opacity: 0;
+            transform: translateX(400px);
+            transition: all 0.3s ease;
+        }
+
+        .toast-modern.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .toast-success {
+            border-left: 4px solid #28a745;
+            color: #28a745;
+        }
+
+        .toast-error {
+            border-left: 4px solid #dc3545;
+            color: #dc3545;
+        }
+
+        .toast-info {
+            border-left: 4px solid #17a2b8;
+            color: #17a2b8;
+        }
+
+        .toast-close {
+            background: none;
+            border: none;
+            color: #6c757d;
+            cursor: pointer;
+            padding: 0;
+            margin-left: auto;
+        }
+
+        /* Responsive */
+        @@media (max-width: 768px) {
+            .welcome-title {
+                font-size: 1.5rem;
+            }
+
+            .orders-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-card {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .action-arrow {
+                display: none;
+            }
+        }
+    </style>
+}

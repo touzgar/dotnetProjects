@@ -1,0 +1,244 @@
+@model IEnumerable<OrderManagementSystem.Models.CartItem>
+
+@{
+    ViewData["Title"] = "Mon Panier";
+}
+
+<div class="container py-4">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="fas fa-shopping-cart me-2"></i>
+                        Mon Panier (@Model.Sum(ci => ci.Quantity) articles)
+                    </h4>
+                </div>
+                <div class="card-body">
+                    @if (Model.Any())
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <div class="row align-items-center border-bottom py-3" id="cart-item-@item.ProductId">
+                                <div class="col-md-2">
+                                    @if (!string.IsNullOrEmpty(item.Product.ImageUrl))
+                                    {
+                                        <img src="@item.Product.ImageUrl" alt="@item.Product.Name" class="img-fluid rounded" style="max-height: 80px;" onerror="this.src='/images/no-image.png'" />
+                                    }
+                                    else
+                                    {
+                                        <div class="bg-light rounded d-flex align-items-center justify-content-center" style="height: 80px;">
+                                            <i class="fas fa-image text-muted"></i>
+                                        </div>
+                                    }
+                                </div>
+                                <div class="col-md-4">
+                                    <h6 class="mb-1">@item.Product.Name</h6>
+                                    <small class="text-muted">@item.Product.Category.Name</small>
+                                    @if (item.Product.HasDiscount)
+                                    {
+                                        <div>
+                                            <span class="badge bg-danger">-@item.Product.DiscountPercentage%</span>
+                                        </div>
+                                    }
+                                </div>
+                                <div class="col-md-2">
+                                    @if (item.Product.HasDiscount)
+                                    {
+                                        <div>
+                                            <small class="text-decoration-line-through text-muted">@item.Product.Price.ToString("C")</small>
+                                            <div class="fw-bold text-success">@item.Product.FinalPrice.ToString("C")</div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="fw-bold">@item.Product.Price.ToString("C")</div>
+                                    }
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="input-group input-group-sm">
+                                        <button class="btn btn-outline-secondary" type="button" onclick="updateQuantity(@item.ProductId, @(item.Quantity - 1))">
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                        <input type="number" class="form-control text-center" value="@item.Quantity" min="1" max="@item.Product.Stock" onchange="updateQuantity(@item.ProductId, this.value)" />
+                                        <button class="btn btn-outline-secondary" type="button" onclick="updateQuantity(@item.ProductId, @(item.Quantity + 1))">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </div>
+                                    <small class="text-muted">Stock: @item.Product.Stock</small>
+                                </div>
+                                <div class="col-md-1">
+                                    <div class="fw-bold" id="subtotal-@item.ProductId">@item.SubTotal.ToString("C")</div>
+                                </div>
+                                <div class="col-md-1">
+                                    <button class="btn btn-outline-danger btn-sm" onclick="removeFromCart(@item.ProductId)">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-5">
+                            <i class="fas fa-shopping-cart fa-4x text-muted mb-3"></i>
+                            <h4 class="text-muted">Votre panier est vide</h4>
+                            <p class="text-muted">Découvrez nos produits et ajoutez-les à votre panier.</p>
+                            <a href="@Url.Action("Index", "Shop")" class="btn btn-primary">
+                                <i class="fas fa-shopping-bag me-2"></i>
+                                Continuer mes achats
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        
+        @if (Model.Any())
+        {
+            <div class="col-lg-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Résumé de la commande</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Sous-total:</span>
+                            <span id="cart-subtotal">@Model.Sum(ci => ci.SubTotal).ToString("C")</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Livraison:</span>
+                            <span class="text-success">Gratuite</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between mb-3">
+                            <strong>Total:</strong>
+                            <strong id="cart-total">@Model.Sum(ci => ci.SubTotal).ToString("C")</strong>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-primary btn-lg" onclick="openCheckoutModal()">
+                                <i class="fas fa-credit-card me-2"></i>
+                                Passer la commande
+                            </button>
+                            <a href="/" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>
+                                Continuer mes achats
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card mt-3">
+                    <div class="card-body">
+                        <h6 class="card-title">
+                            <i class="fas fa-truck me-2"></i>
+                            Livraison gratuite
+                        </h6>
+                        <p class="card-text small text-muted">
+                            Profitez de la livraison gratuite sur toutes vos commandes.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function updateQuantity(cartItemId, quantity) {
+            if (quantity < 1) {
+                removeFromCart(cartItemId);
+                return;
+            }
+            
+            // Get product ID from the cart item
+            fetch('@Url.Action("UpdateQuantity", "Cart")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ productId: cartItemId, quantity: quantity })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    showToast(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showToast('Erreur lors de la mise à jour', 'error');
+            });
+        }
+        
+        function removeFromCart(productId) {
+            if (!confirm('Êtes-vous sûr de vouloir supprimer cet article ?')) {
+                return;
+            }
+            
+            fetch('@Url.Action("RemoveFromCart", "Cart")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ productId: productId })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('Article supprimé du panier', 'success');
+                    // Reload page to update cart
+                    setTimeout(() => location.reload(), 500);
+                } else {
+                    showToast('Erreur lors de la suppression', 'error');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showToast('Erreur lors de la suppression', 'error');
+            });
+        }
+        
+        function openCheckoutModal() {
+            // Redirect to checkout page or open modal
+            // For now, let's create a simple checkout
+            if (confirm('Voulez-vous confirmer votre commande ?')) {
+                window.location.href = '@Url.Action("Checkout", "Cart")';
+            }
+        }
+        
+        function showToast(message, type) {
+            const toast = document.createElement('div');
+            toast.className = `alert alert-${type === 'success' ? 'success' : 'danger'} position-fixed`;
+            toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            toast.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" onclick="this.parentElement.remove()"></button>
+            `;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.remove();
+                }
+            }, 3000);
+        }
+        
+        // Update cart count on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            fetch('@Url.Action("GetCartCount", "Cart")')
+                .then(response => response.json())
+                .then(data => {
+                    const cartCount = document.getElementById('cart-count');
+                    if (cartCount && data.cartCount > 0) {
+                        cartCount.textContent = data.cartCount;
+                        cartCount.style.display = 'inline';
+                    }
+                });
+        });
+    </script>
+}

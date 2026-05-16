@@ -1,0 +1,191 @@
+@model OrderManagementSystem.Models.Product
+
+@{
+    ViewData["Title"] = "Supprimer le Produit";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0 text-danger">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        Supprimer le Produit
+    </h1>
+    <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left me-2"></i>
+        Retour à la liste
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-trash me-2"></i>
+                    Confirmation de suppression
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Attention !</strong> Cette action est irréversible. Êtes-vous sûr de vouloir supprimer ce produit ?
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-4">
+                        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                        {
+                            <img src="@Model.ImageUrl" alt="@Model.Name" class="img-fluid rounded shadow" style="max-height: 200px;" onerror="this.style.display='none'" />
+                        }
+                        else
+                        {
+                            <div class="bg-light rounded d-flex align-items-center justify-content-center shadow" style="height: 200px;">
+                                <i class="fas fa-image fa-3x text-muted"></i>
+                            </div>
+                        }
+                    </div>
+                    <div class="col-md-8">
+                        <h4>@Model.Name</h4>
+                        
+                        <div class="mb-3">
+                            <span class="badge bg-info">@Model.Category.Name</span>
+                            @if (Model.IsActive)
+                            {
+                                <span class="badge bg-success">Actif</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inactif</span>
+                            }
+                            @if (Model.IsFeatured)
+                            {
+                                <span class="badge bg-warning text-dark">Vedette</span>
+                            }
+                        </div>
+                        
+                        @if (!string.IsNullOrEmpty(Model.Description))
+                        {
+                            <p class="text-muted">@Model.Description</p>
+                        }
+                        
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <h6>Informations produit :</h6>
+                                <ul class="list-unstyled">
+                                    <li><strong>SKU :</strong> @Model.SKU</li>
+                                    <li><strong>Stock :</strong> @Model.Stock unités</li>
+                                    <li><strong>Créé le :</strong> @Model.CreatedAt.ToString("dd/MM/yyyy")</li>
+                                    @if (Model.UpdatedAt.HasValue)
+                                    {
+                                        <li><strong>Modifié le :</strong> @Model.UpdatedAt.Value.ToString("dd/MM/yyyy")</li>
+                                    }
+                                </ul>
+                            </div>
+                            <div class="col-sm-6">
+                                <h6>Prix :</h6>
+                                @if (Model.HasDiscount)
+                                {
+                                    <div>
+                                        <span class="text-decoration-line-through text-muted">@Model.Price.ToString("C")</span>
+                                        <h4 class="text-success mb-0">@Model.FinalPrice.ToString("C")</h4>
+                                        <small class="text-danger">Réduction de @Model.DiscountPercentage%</small>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <h4 class="text-primary mb-0">@Model.Price.ToString("C")</h4>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-flex gap-2 mt-4">
+                    <form asp-action="Delete" method="post" class="d-inline">
+                        <input type="hidden" asp-for="Id" />
+                        <button type="submit" class="btn btn-danger" onclick="return confirm('Êtes-vous absolument sûr de vouloir supprimer ce produit ?')">
+                            <i class="fas fa-trash me-2"></i>
+                            Oui, supprimer définitivement
+                        </button>
+                    </form>
+                    <a href="@Url.Action("Index")" class="btn btn-outline-secondary">
+                        <i class="fas fa-times me-2"></i>
+                        Annuler
+                    </a>
+                    <a href="@Url.Action("Details", new { id = Model.Id })" class="btn btn-info">
+                        <i class="fas fa-eye me-2"></i>
+                        Voir les détails
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card border-warning">
+            <div class="card-header bg-warning text-dark">
+                <h6 class="mb-0">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Impact de la suppression
+                </h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2">
+                        <i class="fas fa-shopping-cart text-warning me-2"></i>
+                        Le produit sera retiré de tous les paniers
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-chart-line text-info me-2"></i>
+                        Les statistiques de vente seront conservées
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-history text-secondary me-2"></i>
+                        L'historique des commandes sera préservé
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-ban text-danger me-2"></i>
+                        Cette action ne peut pas être annulée
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="card mt-3 border-info">
+            <div class="card-header bg-info text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-lightbulb me-2"></i>
+                    Alternative recommandée
+                </h6>
+            </div>
+            <div class="card-body">
+                <p class="mb-3">Au lieu de supprimer ce produit, vous pourriez :</p>
+                <div class="d-grid gap-2">
+                    <form asp-action="Edit" method="get" class="d-inline">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <button type="submit" class="btn btn-outline-warning w-100">
+                            <i class="fas fa-eye-slash me-2"></i>
+                            Le désactiver temporairement
+                        </button>
+                    </form>
+                    <small class="text-muted">
+                        Un produit désactivé n'apparaît plus dans la boutique mais conserve toutes ses données.
+                    </small>
+                </div>
+            </div>
+        </div>
+        
+        @if (Model.Stock > 0)
+        {
+            <div class="card mt-3 border-warning">
+                <div class="card-body">
+                    <h6 class="text-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Stock restant
+                    </h6>
+                    <p class="mb-0">Ce produit a encore <strong>@Model.Stock unités</strong> en stock. Assurez-vous que cette suppression est intentionnelle.</p>
+                </div>
+            </div>
+        }
+    </div>
+</div>

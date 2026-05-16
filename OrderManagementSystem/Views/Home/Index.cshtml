@@ -1,0 +1,659 @@
+﻿@model List<OrderManagementSystem.Models.Product>
+
+@{
+    ViewData["Title"] = "ShopFlow - Votre Solution E-commerce";
+    Layout = "~/Views/Shared/_LandingLayout.cshtml";
+    var products = ViewBag.FeaturedProducts as List<OrderManagementSystem.Models.Product> ?? new List<OrderManagementSystem.Models.Product>();
+}
+
+<!-- Hero Section -->
+<section id="accueil" class="hero-section">
+    <div class="container">
+        <div class="row align-items-center min-vh-100">
+            <div class="col-lg-6">
+                <div class="hero-content">
+                    <h1 class="hero-title">
+                        Révolutionnez votre 
+                        <span class="text-gradient">E-commerce</span>
+                    </h1>
+                    <p class="hero-subtitle">
+                        ShopFlow est la plateforme complète pour gérer vos commandes, 
+                        suivre vos livraisons et optimiser votre business en ligne.
+                    </p>
+                    <div class="hero-buttons">
+                        <a href="@Url.Action("Register", "Account")" class="btn btn-primary btn-lg me-3">
+                            <i class="fas fa-rocket me-2"></i>
+                            Commencer Gratuitement
+                        </a>
+                        <a href="#product" class="btn btn-outline-light btn-lg">
+                            <i class="fas fa-play me-2"></i>
+                            Découvrir
+                        </a>
+                    </div>
+                    <div class="hero-stats mt-5">
+                        <div class="row">
+                            <div class="col-4">
+                                <div class="stat-item">
+                                    <h3>@ViewBag.Stats.TotalCommandes+</h3>
+                                    <p>Commandes</p>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="stat-item">
+                                    <h3>@ViewBag.Stats.TotalClients+</h3>
+                                    <p>Clients</p>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="stat-item">
+                                    <h3>99%</h3>
+                                    <p>Satisfaction</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-image">
+                    <div class="floating-card card-1">
+                        <i class="fas fa-shopping-cart"></i>
+                        <h4>Commandes</h4>
+                        <p>Gestion simplifiée</p>
+                    </div>
+                    <div class="floating-card card-2">
+                        <i class="fas fa-truck"></i>
+                        <h4>Livraisons</h4>
+                        <p>Suivi en temps réel</p>
+                    </div>
+                    <div class="floating-card card-3">
+                        <i class="fas fa-chart-line"></i>
+                        <h4>Analytics</h4>
+                        <p>Insights précieux</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section id="products" class="features-section py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto text-center mb-5">
+                <h2 class="section-title">Nos Produits Vedettes</h2>
+                <p class="section-subtitle">
+                    Découvrez notre sélection de produits populaires
+                </p>
+            </div>
+        </div>
+        
+        @if (products != null && products.Count > 0)
+        {
+            <div class="row g-4 mb-5">
+                @foreach (var product in products)
+                {
+                    var productId = product.Id;
+                    var productName = product.Name;
+                    var productPrice = product.FinalPrice;
+                    var productImage = product.ImageUrl ?? "";
+                    
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <div class="product-card">
+                            <div class="product-image">
+                                @if (!string.IsNullOrEmpty(productImage))
+                                {
+                                    <img src="@productImage" alt="@productName" />
+                                }
+                                else
+                                {
+                                    <div class="no-image">
+                                        <i class="fas fa-image"></i>
+                                    </div>
+                                }
+                                @if (product.HasDiscount)
+                                {
+                                    <span class="product-badge">-@product.DiscountPercentage%</span>
+                                }
+                            </div>
+                            <div class="product-info">
+                                <span class="product-category">@(product.Category?.Name ?? "Sans catégorie")</span>
+                                <h5 class="product-title">@productName</h5>
+                                <div class="product-price">
+                                    @if (product.HasDiscount)
+                                    {
+                                        <span class="price-old">@product.Price.ToString("C")</span>
+                                        <span class="price-new">@productPrice.ToString("C")</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="price-new">@productPrice.ToString("C")</span>
+                                    }
+                                </div>
+                                <button type="button" class="btn btn-primary btn-add-cart w-100" data-product-id="@productId" data-product-name="@productName" data-product-price="@productPrice" data-product-image="@productImage">
+                                    <i class="fas fa-shopping-cart me-2"></i>Ajouter au panier
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            
+            <!-- Pagination -->
+            @if (ViewBag.TotalPages > 1)
+            {
+                <div class="row">
+                    <div class="col-12">
+                        <nav aria-label="Product pagination">
+                            <ul class="pagination justify-content-center">
+                                @if (ViewBag.HasPreviousPage)
+                                {
+                                    <li class="page-item">
+                                        <a class="page-link" href="@Url.Action("Index", "Home", new { page = ViewBag.CurrentPage - 1, fromDashboard = true })#products">
+                                            <i class="fas fa-chevron-left"></i> Précédent
+                                        </a>
+                                    </li>
+                                }
+                                else
+                                {
+                                    <li class="page-item disabled">
+                                        <span class="page-link">
+                                            <i class="fas fa-chevron-left"></i> Précédent
+                                        </span>
+                                    </li>
+                                }
+                                
+                                @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                                {
+                                    <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                                        <a class="page-link" href="@Url.Action("Index", "Home", new { page = i, fromDashboard = true })#products">@i</a>
+                                    </li>
+                                }
+                                
+                                @if (ViewBag.HasNextPage)
+                                {
+                                    <li class="page-item">
+                                        <a class="page-link" href="@Url.Action("Index", "Home", new { page = ViewBag.CurrentPage + 1, fromDashboard = true })#products">
+                                            Suivant <i class="fas fa-chevron-right"></i>
+                                        </a>
+                                    </li>
+                                }
+                                else
+                                {
+                                    <li class="page-item disabled">
+                                        <span class="page-link">
+                                            Suivant <i class="fas fa-chevron-right"></i>
+                                        </span>
+                                    </li>
+                                }
+                            </ul>
+                        </nav>
+                        <div class="text-center text-muted mt-3">
+                            <small>Page @ViewBag.CurrentPage sur @ViewBag.TotalPages</small>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="fas fa-box-open fa-4x text-muted mb-3"></i>
+                <p class="text-muted">Aucun produit disponible pour le moment</p>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- Original Features Section -->
+<section id="product" class="features-section py-5 bg-light">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto text-center mb-5">
+                <h2 class="section-title">Fonctionnalités Puissantes</h2>
+                <p class="section-subtitle">
+                    Tout ce dont vous avez besoin pour gérer votre e-commerce efficacement
+                </p>
+            </div>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-shopping-bag"></i>
+                    </div>
+                    <h4>Gestion des Commandes</h4>
+                    <p>Interface intuitive pour créer, modifier et suivre toutes vos commandes en temps réel.</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h4>Gestion Clients</h4>
+                    <p>Base de données complète de vos clients avec historique d'achats et préférences.</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-truck-fast"></i>
+                    </div>
+                    <h4>Suivi Livraisons</h4>
+                    <p>Tracking automatique avec notifications pour vos clients et transporteurs.</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-credit-card"></i>
+                    </div>
+                    <h4>Paiements Sécurisés</h4>
+                    <p>Intégration de multiples moyens de paiement avec sécurité maximale.</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-bar"></i>
+                    </div>
+                    <h4>Analytics Avancés</h4>
+                    <p>Tableaux de bord détaillés pour analyser vos performances et tendances.</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <h4>Interface Mobile</h4>
+                    <p>Application responsive accessible depuis tous vos appareils.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section id="about" class="about-section py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <div class="about-content">
+                    <h2 class="section-title">À Propos de ShopFlow</h2>
+                    <p class="section-subtitle">
+                        Nous révolutionnons la gestion e-commerce avec des outils innovants 
+                        et une expérience utilisateur exceptionnelle.
+                    </p>
+                    <div class="about-features">
+                        <div class="about-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Plus de 5 ans d'expérience</span>
+                        </div>
+                        <div class="about-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Support client 24/7</span>
+                        </div>
+                        <div class="about-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Mises à jour régulières</span>
+                        </div>
+                        <div class="about-feature">
+                            <i class="fas fa-check-circle"></i>
+                            <span>Sécurité garantie</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="about-image">
+                    <div class="about-card">
+                        <h3>Notre Mission</h3>
+                        <p>Simplifier la gestion e-commerce pour permettre aux entrepreneurs de se concentrer sur leur croissance.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ Section -->
+<section id="faqs" class="faq-section py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto text-center mb-5">
+                <h2 class="section-title">Questions Fréquentes</h2>
+                <p class="section-subtitle">
+                    Trouvez rapidement les réponses à vos questions
+                </p>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <div class="accordion" id="faqAccordion">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                                Comment commencer avec ShopFlow ?
+                            </button>
+                        </h2>
+                        <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Il suffit de créer un compte gratuit et vous aurez accès immédiatement à toutes les fonctionnalités de base. Notre équipe vous accompagne dans la configuration.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                                Quels sont les moyens de paiement acceptés ?
+                            </button>
+                        </h2>
+                        <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Nous acceptons les cartes bancaires, virements, chèques, espèces et PayPal. D'autres moyens peuvent être ajoutés sur demande.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                                Y a-t-il une limite au nombre de commandes ?
+                            </button>
+                        </h2>
+                        <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Non, il n'y a aucune limite. Notre système est conçu pour gérer de petites boutiques jusqu'aux grandes entreprises.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                                Le support technique est-il inclus ?
+                            </button>
+                        </h2>
+                        <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
+                                Oui, notre équipe de support est disponible 24/7 par email, chat et téléphone pour tous nos utilisateurs.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+@@section Scripts {
+    <script>
+        // Use event delegation for dynamically added buttons
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add click event to all add to cart buttons
+            document.querySelectorAll('.btn-add-cart').forEach(button => {
+                button.addEventListener('click', function() {
+                    const productId = parseInt(this.getAttribute('data-product-id'));
+                    const productName = this.getAttribute('data-product-name');
+                    const productPrice = parseFloat(this.getAttribute('data-product-price'));
+                    const productImage = this.getAttribute('data-product-image');
+                    
+                    console.log('Button clicked!');
+                    console.log('Product ID:', productId);
+                    console.log('Product Name:', productName);
+                    console.log('Product Price:', productPrice);
+                    
+                    if (!productId || productId === 0 || isNaN(productId)) {
+                        console.error('Invalid product ID:', productId);
+                        showToast('error', 'Erreur: ID de produit invalide');
+                        return;
+                    }
+                    
+                    addToCart(productId);
+                });
+            });
+        });
+        
+        function addToCart(productId) {
+            console.log('Adding product to cart:', productId);
+            
+            fetch('@Url.Action("AddToCart", "Cart")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ productId: productId, quantity: 1 })
+            })
+            .then(response => {
+                console.log('Response status:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('Response data:', data);
+                if (data.success) {
+                    showToast('success', data.message);
+                    updateCartCountFromResponse(data.cartCount);
+                } else {
+                    showToast('error', data.message || 'Erreur lors de l\'ajout au panier');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showToast('error', 'Une erreur est survenue: ' + error.message);
+            });
+        }
+        
+        function updateCartCountFromResponse(count) {
+            const cartBadge = document.querySelector('#cart-count');
+            if (cartBadge && count !== undefined) {
+                cartBadge.textContent = count;
+                cartBadge.style.display = count > 0 ? 'inline' : 'none';
+            }
+        }
+        
+        function showToast(type, message) {
+            // Create toast element
+            const toast = document.createElement('div');
+            toast.className = `toast-notification toast-${type}`;
+            toast.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} me-2"></i>
+                ${message}
+            `;
+            document.body.appendChild(toast);
+            
+            // Show toast
+            setTimeout(() => toast.classList.add('show'), 100);
+            
+            // Hide and remove toast
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+    </script>
+    
+    <style>
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .product-image {
+            position: relative;
+            width: 100%;
+            height: 250px;
+            overflow: hidden;
+            background: #f8f9fa;
+        }
+        
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        
+        .product-card:hover .product-image img {
+            transform: scale(1.1);
+        }
+        
+        .product-image .no-image {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: #dee2e6;
+        }
+        
+        .product-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+        
+        .product-info {
+            padding: 1.5rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .product-category {
+            color: #667eea;
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .product-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #2d3748;
+            margin: 0.5rem 0;
+            min-height: 2.5rem;
+        }
+        
+        .product-price {
+            margin: 1rem 0;
+            flex-grow: 1;
+        }
+        
+        .price-old {
+            text-decoration: line-through;
+            color: #6c757d;
+            font-size: 0.875rem;
+            margin-right: 0.5rem;
+        }
+        
+        .price-new {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .btn-add-cart {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 0.75rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-add-cart:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .toast-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            z-index: 9999;
+            opacity: 0;
+            transform: translateX(400px);
+            transition: all 0.3s ease;
+        }
+        
+        .toast-notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .toast-success {
+            border-left: 4px solid #28a745;
+            color: #28a745;
+        }
+        
+        .toast-error {
+            border-left: 4px solid #dc3545;
+            color: #dc3545;
+        }
+        
+        /* Pagination Styles */
+        .pagination {
+            margin: 2rem 0;
+        }
+        
+        .pagination .page-link {
+            color: #667eea;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            margin: 0 5px;
+            padding: 0.75rem 1.25rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .pagination .page-link:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .pagination .page-item.active .page-link {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: #667eea;
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .pagination .page-item.disabled .page-link {
+            color: #6c757d;
+            background-color: #f8f9fa;
+            border-color: #e9ecef;
+            cursor: not-allowed;
+        }
+        
+        .pagination .page-link i {
+            font-size: 0.875rem;
+        }
+    </style>
+}

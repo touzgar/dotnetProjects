@@ -1,0 +1,352 @@
+@model IEnumerable<OrderManagementSystem.Models.Commande>
+
+@{
+    ViewData["Title"] = "Mes Commandes";
+    Layout = "~/Views/Shared/_ClientLayout.cshtml";
+}
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        @ViewBag.Error
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Mes Commandes</h1>
+    <div>
+        <button class="btn btn-outline-primary me-2" onclick="refreshOrders()">
+            <i class="fas fa-sync-alt me-1"></i>
+            Actualiser
+        </button>
+        <a href="@Url.Action("Index", "Shop")" class="btn btn-success">
+            <i class="fas fa-shopping-cart me-2"></i>
+            Continuer mes achats
+        </a>
+    </div>
+</div>
+
+<!-- Loading indicator -->
+<div id="orders-loading" class="text-center py-4" style="display: none;">
+    <i class="fas fa-spinner fa-spin fa-2x text-primary"></i>
+    <p class="mt-2">Chargement des commandes...</p>
+</div>
+
+<!-- Orders container -->
+<div id="orders-container">
+    @if (Model != null && Model.Any())
+    {
+        <div class="row" id="orders-list">
+            @foreach (var commande in Model)
+            {
+                <div class="col-lg-6 mb-4">
+                    <div class="card shadow h-100">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h6 class="m-0 font-weight-bold text-primary">Commande #@commande.Id</h6>
+                            <span class="badge bg-@(GetStatusBadgeClass(commande.Statut))">
+                                @GetStatusText(commande.Statut)
+                            </span>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-3">
+                                <div class="col-6">
+                                    <small class="text-muted">Date de commande</small>
+                                    <div class="font-weight-bold">@commande.Date.ToString("dd/MM/yyyy HH:mm")</div>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted">Montant total</small>
+                                    <div class="font-weight-bold text-success h5 mb-0">@commande.MontantTotal.ToString("C")</div>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-6">
+                                    <small class="text-muted">Articles</small>
+                                    <div class="font-weight-bold">
+                                        <i class="fas fa-box me-1"></i>
+                                        @(commande.LignesCommande?.Count ?? 0) produit(s)
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted">Livraisons</small>
+                                    <div class="font-weight-bold">
+                                        <i class="fas fa-truck me-1"></i>
+                                        @(commande.Livraisons?.Count ?? 0)
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            @if (commande.Livraisons != null && commande.Livraisons.Any())
+                            {
+                                <div class="border-top pt-3 mb-3">
+                                    <small class="text-muted">Dernière livraison</small>
+                                    @{
+                                        var derniereLivraison = commande.Livraisons.OrderByDescending(l => l.DateLivraison).First();
+                                    }
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <div class="font-weight-bold">@(derniereLivraison.Transporteur?.Nom ?? "Transporteur")</div>
+                                            <small class="text-muted">@derniereLivraison.DateLivraison.ToString("dd/MM/yyyy")</small>
+                                        </div>
+                                        <span class="badge bg-@(GetDeliveryStatusBadgeClass(derniereLivraison.Statut))">
+                                            @GetDeliveryStatusText(derniereLivraison.Statut)
+                                        </span>
+                                    </div>
+                                </div>
+                            }
+                            
+                            <!-- Order Items Preview -->
+                            @if (commande.LignesCommande != null && commande.LignesCommande.Any())
+                            {
+                                <div class="border-top pt-3 mb-3">
+                                    <small class="text-muted">Produits commandés</small>
+                                    <div class="mt-2">
+                                        @foreach (var ligne in commande.LignesCommande.Take(2))
+                                        {
+                                            <div class="d-flex justify-content-between align-items-center mb-2 p-2 bg-light rounded">
+                                                <div>
+                                                    <div class="font-weight-bold">@(ligne.Product?.Name ?? "Produit")</div>
+                                                    <small class="text-muted">Quantité: @ligne.Quantite × @ligne.PrixUnitaire.ToString("C")</small>
+                                                </div>
+                                                <span class="text-success font-weight-bold">@ligne.SousTotal.ToString("C")</span>
+                                            </div>
+                                        }
+                                        @if (commande.LignesCommande.Count > 2)
+                                        {
+                                            <small class="text-muted">... et @(commande.LignesCommande.Count - 2) autre(s) produit(s)</small>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                            
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-outline-primary btn-sm flex-fill" onclick="viewOrderDetails(@commande.Id)">
+                                    <i class="fas fa-eye me-1"></i>
+                                    Détails
+                                </button>
+                                @if (commande.Statut == OrderManagementSystem.Models.StatutCommande.EnAttente)
+                                {
+                                    <button class="btn btn-outline-danger btn-sm" onclick="cancelOrder(@commande.Id)">
+                                        <i class="fas fa-times me-1"></i>
+                                        Annuler
+                                    </button>
+                                }
+                                @if (commande.Statut == OrderManagementSystem.Models.StatutCommande.Livree)
+                                {
+                                    <button class="btn btn-outline-success btn-sm" onclick="reorderItems(@commande.Id)">
+                                        <i class="fas fa-redo me-1"></i>
+                                        Recommander
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5" id="no-orders-message">
+            <i class="fas fa-shopping-bag fa-4x text-gray-300 mb-3"></i>
+            <h4 class="text-muted">Aucune commande trouvée</h4>
+            <p class="text-muted">Vous n'avez pas encore passé de commande.</p>
+            <div class="mt-4">
+                <a href="@Url.Action("Index", "Shop")" class="btn btn-success btn-lg me-2">
+                    <i class="fas fa-shopping-cart me-2"></i>
+                    Commencer mes achats
+                </a>
+                <button class="btn btn-outline-primary btn-lg" onclick="createSampleOrder()">
+                    <i class="fas fa-plus me-2"></i>
+                    Créer commande test
+                </button>
+            </div>
+        </div>
+    }
+</div>
+
+@functions {
+    string GetStatusBadgeClass(OrderManagementSystem.Models.StatutCommande statut)
+    {
+        return statut switch
+        {
+            OrderManagementSystem.Models.StatutCommande.EnAttente => "warning",
+            OrderManagementSystem.Models.StatutCommande.Confirmee => "info",
+            OrderManagementSystem.Models.StatutCommande.EnPreparation => "primary",
+            OrderManagementSystem.Models.StatutCommande.Expediee => "secondary",
+            OrderManagementSystem.Models.StatutCommande.Livree => "success",
+            OrderManagementSystem.Models.StatutCommande.Annulee => "danger",
+            _ => "secondary"
+        };
+    }
+    
+    string GetStatusText(OrderManagementSystem.Models.StatutCommande statut)
+    {
+        return statut switch
+        {
+            OrderManagementSystem.Models.StatutCommande.EnAttente => "En Attente",
+            OrderManagementSystem.Models.StatutCommande.Confirmee => "Confirmée",
+            OrderManagementSystem.Models.StatutCommande.EnPreparation => "En Préparation",
+            OrderManagementSystem.Models.StatutCommande.Expediee => "Expédiée",
+            OrderManagementSystem.Models.StatutCommande.Livree => "Livrée",
+            OrderManagementSystem.Models.StatutCommande.Annulee => "Annulée",
+            _ => statut.ToString()
+        };
+    }
+    
+    string GetDeliveryStatusBadgeClass(OrderManagementSystem.Models.StatutLivraison statut)
+    {
+        return statut switch
+        {
+            OrderManagementSystem.Models.StatutLivraison.Programmee => "info",
+            OrderManagementSystem.Models.StatutLivraison.EnCours => "warning",
+            OrderManagementSystem.Models.StatutLivraison.Livree => "success",
+            OrderManagementSystem.Models.StatutLivraison.Echec => "danger",
+            _ => "secondary"
+        };
+    }
+    
+    string GetDeliveryStatusText(OrderManagementSystem.Models.StatutLivraison statut)
+    {
+        return statut switch
+        {
+            OrderManagementSystem.Models.StatutLivraison.Programmee => "Programmée",
+            OrderManagementSystem.Models.StatutLivraison.EnCours => "En Cours",
+            OrderManagementSystem.Models.StatutLivraison.Livree => "Livrée",
+            OrderManagementSystem.Models.StatutLivraison.Echec => "Échec",
+            _ => statut.ToString()
+        };
+    }
+}
+
+@section Scripts {
+    <script>
+        function refreshOrders() {
+            showLoading(true);
+            
+            // Reload the page to get fresh data
+            setTimeout(() => {
+                window.location.reload();
+            }, 500);
+        }
+
+        function createSampleOrder() {
+            if (!confirm('Créer une commande d\'exemple pour tester l\'interface ?')) {
+                return;
+            }
+
+            showLoading(true);
+
+            fetch('@Url.Action("CreateSampleOrder", "Client")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                showLoading(false);
+                if (data.success) {
+                    showToast(data.message, 'success');
+                    // Refresh the page after a short delay
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
+                } else {
+                    showToast(data.message, 'error');
+                }
+            })
+            .catch(error => {
+                showLoading(false);
+                console.error('Error:', error);
+                showToast('Erreur lors de la création de la commande', 'error');
+            });
+        }
+
+        function viewOrderDetails(orderId) {
+            // For now, just show an alert. In a real app, this would navigate to a details page
+            showToast(`Détails de la commande #${orderId} - Fonctionnalité en développement`, 'info');
+        }
+
+        function cancelOrder(orderId) {
+            if (confirm('Êtes-vous sûr de vouloir annuler cette commande ?')) {
+                showToast(`Annulation de la commande #${orderId} - Fonctionnalité en développement`, 'warning');
+            }
+        }
+
+        function reorderItems(orderId) {
+            if (confirm('Voulez-vous ajouter les articles de cette commande à votre panier ?')) {
+                showToast(`Recommande des articles de la commande #${orderId} - Fonctionnalité en développement`, 'info');
+            }
+        }
+
+        function showLoading(show) {
+            const loading = document.getElementById('orders-loading');
+            const container = document.getElementById('orders-container');
+            
+            if (show) {
+                loading.style.display = 'block';
+                container.style.opacity = '0.5';
+            } else {
+                loading.style.display = 'none';
+                container.style.opacity = '1';
+            }
+        }
+
+        function showToast(message, type) {
+            const toast = document.createElement('div');
+            toast.className = `alert alert-${getAlertClass(type)} position-fixed`;
+            toast.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+            toast.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" onclick="this.parentElement.remove()"></button>
+            `;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.remove();
+                }
+            }, 5000);
+        }
+
+        function getAlertClass(type) {
+            switch(type) {
+                case 'success': return 'success';
+                case 'error': return 'danger';
+                case 'warning': return 'warning';
+                case 'info': return 'info';
+                default: return 'primary';
+            }
+        }
+    </script>
+}
+
+<style>
+    .text-gray-300 {
+        color: #dddfeb !important;
+    }
+    
+    .card {
+        transition: transform 0.2s ease-in-out;
+    }
+    
+    .card:hover {
+        transform: translateY(-2px);
+    }
+    
+    .bg-light {
+        background-color: #f8f9fa !important;
+    }
+    
+    .border-top {
+        border-top: 1px solid #e3e6f0 !important;
+    }
+    
+    .btn-sm {
+        font-size: 0.8rem;
+    }
+</style>

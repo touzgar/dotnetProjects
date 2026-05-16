@@ -1,0 +1,221 @@
+@model OrderManagementSystem.Models.Product
+
+@{
+    ViewData["Title"] = "Créer un Produit";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="row">
+    <div class="col-md-8">
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        
+        <div class="card shadow">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-plus me-2"></i>
+                    Créer un Nouveau Produit
+                </h4>
+            </div>
+            <div class="card-body">
+                <form asp-action="Create" method="post" enctype="multipart/form-data" id="productForm">
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger" role="alert">
+                            <h6 class="alert-heading">Erreurs de validation:</h6>
+                            <ul class="mb-0">
+                                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                                {
+                                    <li>@error.ErrorMessage</li>
+                                }
+                            </ul>
+                        </div>
+                    }
+                    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                    
+                    <div class="row">
+                        <div class="col-md-8 mb-3">
+                            <label asp-for="Name" class="form-label">Nom du produit <span class="text-danger">*</span></label>
+                            <input asp-for="Name" class="form-control" placeholder="Ex: Smartphone Galaxy Pro" required />
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="SKU" class="form-label">SKU <span class="text-danger">*</span></label>
+                            <input asp-for="SKU" class="form-control" placeholder="Ex: SGP001" required />
+                            <span asp-validation-for="SKU" class="text-danger"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label">Description</label>
+                        <textarea asp-for="Description" class="form-control" rows="4" placeholder="Description détaillée du produit..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="CategoryId" class="form-label">Catégorie <span class="text-danger">*</span></label>
+                            <select asp-for="CategoryId" class="form-select" asp-items="ViewBag.CategoryId" required>
+                                <option value="">Sélectionner une catégorie</option>
+                            </select>
+                            <span asp-validation-for="CategoryId" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="Price" class="form-label">Prix (€) <span class="text-danger">*</span></label>
+                            <input asp-for="Price" class="form-control" type="number" step="0.01" min="0" required />
+                            <span asp-validation-for="Price" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label asp-for="DiscountPrice" class="form-label">Prix remisé (€)</label>
+                            <input asp-for="DiscountPrice" class="form-control" type="number" step="0.01" min="0" />
+                            <span asp-validation-for="DiscountPrice" class="text-danger"></span>
+                            <div class="form-text">Optionnel - Prix après remise</div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Stock" class="form-label">Stock <span class="text-danger">*</span></label>
+                            <input asp-for="Stock" class="form-control" type="number" min="0" value="0" required />
+                            <span asp-validation-for="Stock" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="imageFile" class="form-label">Image du produit</label>
+                            <input type="file" id="imageFile" name="imageFile" class="form-control" accept="image/*" onchange="previewImage(event)" />
+                            <div class="form-text">Formats acceptés: JPG, PNG, GIF, WEBP (Max 4MB)</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div id="imagePreview" style="display: none;">
+                            <label class="form-label">Aperçu de l'image:</label>
+                            <div>
+                                <img id="preview" src="" alt="Preview" class="img-thumbnail" style="max-width: 300px; max-height: 300px;" />
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="form-check">
+                                <input asp-for="IsActive" class="form-check-input" checked />
+                                <label asp-for="IsActive" class="form-check-label">
+                                    Produit actif
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="form-check">
+                                <input asp-for="IsFeatured" class="form-check-input" />
+                                <label asp-for="IsFeatured" class="form-check-label">
+                                    Produit vedette
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-2"></i>
+                            Créer le produit
+                        </button>
+                        <a href="@Url.Action("Index")" class="btn btn-secondary">
+                            <i class="fas fa-times me-2"></i>
+                            Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Conseils
+                </h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Le SKU doit être unique
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Utilisez des descriptions détaillées
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Les produits vedettes apparaissent en premier
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-check text-success me-2"></i>
+                        Gérez vos stocks régulièrement
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-tags me-2"></i>
+                    Statuts
+                </h6>
+            </div>
+            <div class="card-body">
+                <p><strong>Actif:</strong> Visible dans la boutique</p>
+                <p><strong>Inactif:</strong> Masqué des clients</p>
+                <p><strong>Vedette:</strong> Mis en avant sur le site</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        function previewImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('preview').src = e.target.result;
+                    document.getElementById('imagePreview').style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        // Debug form submission
+        document.getElementById('productForm').addEventListener('submit', function(e) {
+            console.log('Form is being submitted');
+            
+            // Check if form is valid
+            if (!this.checkValidity()) {
+                e.preventDefault();
+                console.log('Form validation failed');
+                
+                // Show which fields are invalid
+                const invalidFields = this.querySelectorAll(':invalid');
+                invalidFields.forEach(field => {
+                    console.log('Invalid field:', field.name, field.validationMessage);
+                });
+                
+                // Highlight first invalid field
+                if (invalidFields.length > 0) {
+                    invalidFields[0].focus();
+                    invalidFields[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+        });
+    </script>
+}

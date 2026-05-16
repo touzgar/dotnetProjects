@@ -1,0 +1,65 @@
+@model IEnumerable<OrderManagementSystem.Models.Commande>
+
+@{
+    ViewData["Title"] = "Gestion des Commandes";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Nouvelle Commande</a>
+</p>
+
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Client</th>
+                <th>Date</th>
+                <th>Statut</th>
+                <th>Montant Total</th>
+                <th>Nb Lignes</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@Html.DisplayFor(modelItem => item.Id)</td>
+                    <td>@Html.DisplayFor(modelItem => item.Client.Nom)</td>
+                    <td>@Html.DisplayFor(modelItem => item.Date)</td>
+                    <td>
+                        <span class="badge bg-@(GetStatusBadgeClass(item.Statut))">
+                            @Html.DisplayFor(modelItem => item.Statut)
+                        </span>
+                    </td>
+                    <td>@Html.DisplayFor(modelItem => item.MontantTotal) €</td>
+                    <td>@item.LignesCommande.Count</td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Modifier</a>
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info">Détails</a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@functions {
+    string GetStatusBadgeClass(OrderManagementSystem.Models.StatutCommande statut)
+    {
+        return statut switch
+        {
+            OrderManagementSystem.Models.StatutCommande.EnAttente => "warning",
+            OrderManagementSystem.Models.StatutCommande.Confirmee => "info",
+            OrderManagementSystem.Models.StatutCommande.EnPreparation => "primary",
+            OrderManagementSystem.Models.StatutCommande.Expediee => "secondary",
+            OrderManagementSystem.Models.StatutCommande.Livree => "success",
+            OrderManagementSystem.Models.StatutCommande.Annulee => "danger",
+            _ => "secondary"
+        };
+    }
+}
