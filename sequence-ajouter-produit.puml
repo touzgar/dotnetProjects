@@ -1,0 +1,29 @@
+@startuml Ajouter Produit
+title Diagramme de Séquence - Ajouter un Produit
+
+actor Admin
+participant ProductsController
+participant ApplicationDbContext
+participant Database
+
+Admin -> ProductsController: GET /Products/Create
+ProductsController -> ApplicationDbContext: Récupérer catégories
+ApplicationDbContext -> Database: SELECT Categories
+Database --> ApplicationDbContext: Liste catégories
+ApplicationDbContext --> ProductsController: categories
+ProductsController --> Admin: Afficher formulaire
+
+Admin -> ProductsController: POST /Products/Create(product)
+ProductsController -> ProductsController: Valider données
+ProductsController -> ApplicationDbContext: Vérifier SKU unique
+ApplicationDbContext -> Database: SELECT SKU
+Database --> ApplicationDbContext: Résultat
+ApplicationDbContext --> ProductsController: SKU valide
+
+ProductsController -> ApplicationDbContext: Ajouter produit
+ApplicationDbContext -> Database: INSERT Product
+Database --> ApplicationDbContext: Succès
+ApplicationDbContext --> ProductsController: Produit créé
+ProductsController --> Admin: Redirection vers Index
+
+@enduml

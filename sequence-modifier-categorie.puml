@@ -1,0 +1,24 @@
+@startuml Modifier Catégorie
+title Diagramme de Séquence - Modifier une Catégorie
+
+actor Admin
+participant CategoriesController
+participant ApplicationDbContext
+participant Database
+
+Admin -> CategoriesController: GET /Categories/Edit/{id}
+CategoriesController -> ApplicationDbContext: Rechercher catégorie
+ApplicationDbContext -> Database: SELECT Category WHERE Id = ?
+Database --> ApplicationDbContext: category
+ApplicationDbContext --> CategoriesController: category
+CategoriesController --> Admin: Afficher formulaire
+
+Admin -> CategoriesController: POST /Categories/Edit(category)
+CategoriesController -> CategoriesController: Valider données
+CategoriesController -> ApplicationDbContext: Modifier catégorie
+ApplicationDbContext -> Database: UPDATE Category
+Database --> ApplicationDbContext: Succès
+ApplicationDbContext --> CategoriesController: Catégorie modifiée
+CategoriesController --> Admin: Redirection vers Index
+
+@enduml
